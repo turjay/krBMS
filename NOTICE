@@ -1,0 +1,24 @@
+krBMS — Embedded Battery Management System Software Reference Implementation
+Copyright 2026 Türkay Kurtaran
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Development Attribution:
+Original krBMS firmware, tests, models, simulation tools, CAN specifications,
+and documentation were created through human engineering direction combined with
+AI-assisted software development. No exclusive authorship or copyright is
+claimed over third-party dependencies or standard protocol definitions.
+
+Third-Party & Adapted Components Included in This Repository:
+- FreeRTOS-Kernel V11.3.0 LTS (third_party/freertos/) — MIT License
+- ThrowTheSwitch Unity (third_party/unity/) — MIT License
+- STM32G473 CMSIS Device templates (firmware/platform/stm32g4/startup_stm32g473xx.s
+  and system_stm32g4xx.c), adapted from STMicroelectronics STM32CubeG4 v1.6.3 —
+  Copyright (c) 2019 STMicroelectronics, Apache License 2.0
+  (see firmware/platform/stm32g4/LICENSE-STM32G4-CMSIS.txt).
+
+Trademark & Non-Endorsement Notice:
+All third-party product names and trademarks are the property of their
+respective owners. This project is an independent reference implementation
+and is not affiliated with, sponsored by, or endorsed by Analog Devices,
+STMicroelectronics, The MathWorks, Amazon Web Services, or ThrowTheSwitch.

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "krbms-inspector"
+version = "1.0.0"
+description = "Read-only Classical CAN 2.0A engineering telemetry, replay & SIL desktop application for krBMS"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "PySide6>=6.8",
+    "python-can>=4.4",
+    "cantools>=40.0",
+    "pyqtgraph>=0.13",
+    "numpy>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-qt>=4.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

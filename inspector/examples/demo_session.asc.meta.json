@@ -1,0 +1,10 @@
+{
+  "app": "krBMS Inspector",
+  "protocol_version": "1.0",
+  "source_mode": "SIMULATION",
+  "channel_info": "kr_can_sil_bridge:demo",
+  "started_utc": "2026-11-27T21:09:43.158901+00:00",
+  "notes": "krBMS v1.0.0 reproducible demo recording (SIMULATED)",
+  "frames_written": 709,
+  "ended_utc": "2026-11-27T21:09:43.164216+00:00"
+}

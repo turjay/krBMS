@@ -1,0 +1,183 @@
+name: krBMS Software Verification CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host-sil-coverage-static:
+    name: HostTest, SIL, Coverage & Cppcheck (Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build & static analysis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc g++ cppcheck python3
+
+      - name: HostTest preset (32 suites)
+        run: |
+          cmake --preset HostTest
+          cmake --build --preset HostTest
+          ctest --preset HostTest --output-on-failure
+
+      - name: SIL preset (42 tests)
+        run: |
+          cmake --preset SIL
+          cmake --build --preset SIL
+          ctest --preset SIL --output-on-failure
+
+      - name: Clean gcov Coverage closure
+        run: |
+          cmake --preset Coverage
+          cmake --build --preset Coverage
+          ctest --preset Coverage --output-on-failure
+          cmake --build --preset Coverage --target coverage_report
+
+      - name: StaticAnalysis (Cppcheck)
+        run: |
+          cmake --preset StaticAnalysis
+          cmake --build --preset StaticAnalysis
+
+  sanitizers-asan-ubsan:
+    name: AddressSanitizer + UndefinedBehaviorSanitizer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc g++
+
+      - name: Run LinuxASanUBSan preset
+        env:
+          ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: |
+          cmake --preset LinuxASanUBSan
+          cmake --build --preset LinuxASanUBSan
+          ctest --preset LinuxASanUBSan --output-on-failure
+
+  sanitizers-tsan:
+    name: ThreadSanitizer Concurrency Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc g++
+
+      - name: Run LinuxTSan preset
+        env:
+          TSAN_OPTIONS: halt_on_error=1
+        run: |
+          cmake --preset LinuxTSan
+          cmake --build --preset LinuxTSan
+          ctest --preset LinuxTSan -R "test_rtos_concurrency|test_data_mgr|test_sys_mon_and_diag_log" --output-on-failure
+
+  can-parity-and-docs:
+    name: CAN Single-Source Parity & Documentation Check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CAN spec tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install cantools==45.2.0
+
+      - name: Verify CAN parity & documentation integrity
+        run: |
+          python tools/can/generate_can_artifacts.py --check
+          python tools/verification/check_docs.py
+
+  inspector-pytest:
+    name: krBMS Inspector Pytest (Headless Qt)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: host-sil-coverage-static
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Qt system libraries & Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc libgl1 libxkbcommon0 libegl1 libdbus-1-3
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build SIL bridge for firmware-backed tests
+        run: |
+          cmake --preset SIL
+          cmake --build --preset SIL --target kr_can_sil_bridge
+
+      - name: Install Inspector requirements
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r inspector/requirements-lock.txt
+
+      - name: Run Inspector pytest suite (offscreen Qt)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -m pytest -v inspector/tests
+
+  arm-cross-build:
+    name: STM32G473RET6 ARM Debug & Release ELFs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ARM GNU Toolchain & Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc-arm-none-eabi binutils-arm-none-eabi git
+
+      - name: Fetch pinned public STM32CubeG4 v1.6.3 Drivers & CMSIS
+        run: |
+          git clone --depth 1 --branch v1.6.3 https://github.com/STMicroelectronics/STM32CubeG4.git /tmp/STM32CubeG4
+          git -C /tmp/STM32CubeG4 submodule update --init --depth 1 Drivers/STM32G4xx_HAL_Driver Drivers/CMSIS/Include Drivers/CMSIS/Device/ST/STM32G4xx
+
+      - name: Build ARM Debug & Release and verify ELF isolation
+        env:
+          KRBMS_STM32CUBEG4_DIR: /tmp/STM32CubeG4
+        run: |
+          cmake --preset Debug
+          cmake --build --preset Debug
+          arm-none-eabi-size build/arm-debug/krBMS.elf
+          cmake --preset Release
+          cmake --build --preset Release
+          arm-none-eabi-size build/arm-release/krBMS.elf
+          if arm-none-eabi-nm build/arm-release/krBMS.elf | grep -E '\b(malloc|calloc|realloc|free|pvPortMalloc|vPortFree|__aeabi_d|kr_emu_|kr_adi_emu|kr_batt_plant)\b'; then
+            echo "Forbidden symbol found in krBMS.elf"
+            exit 1
+          fi

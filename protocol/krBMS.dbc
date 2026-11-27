@@ -1,0 +1,384 @@
+VERSION ""
+
+NS_ :
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: krBMS_Master VCU Inspector Logger
+
+BO_ 256 KR_HEARTBEAT: 8 krBMS_Master
+ SG_ proto_major : 0|8@1+ (1,0) [0|255] ""  VCU,Inspector,Logger
+ SG_ proto_minor : 8|8@1+ (1,0) [0|255] ""  VCU,Inspector,Logger
+ SG_ bms_state : 16|4@1+ (1,0) [0|15] ""  VCU,Inspector,Logger
+ SG_ alive_cnt : 20|4@1+ (1,0) [0|15] ""  VCU,Inspector,Logger
+ SG_ logical_ams_ok : 24|1@1+ (1,0) [0|1] ""  VCU,Inspector,Logger
+ SG_ hw_outputs_auth : 25|1@1+ (1,0) [0|1] ""  VCU,Inspector,Logger
+ SG_ phys_sdc_known : 26|1@1+ (1,0) [0|1] ""  VCU,Inspector,Logger
+ SG_ phys_sdc_closed : 27|1@1+ (1,0) [0|1] ""  VCU,Inspector,Logger
+ SG_ sim_mode : 28|1@1+ (1,0) [0|1] ""  VCU,Inspector,Logger
+ SG_ target_hw : 29|1@1+ (1,0) [0|1] ""  VCU,Inspector,Logger
+ SG_ producer_restarted : 30|1@1+ (1,0) [0|1] ""  VCU,Inspector,Logger
+ SG_ fault_latched : 31|1@1+ (1,0) [0|1] ""  VCU,Inspector,Logger
+ SG_ uptime_s : 32|24@1+ (1,0) [0|16777215] "s"  VCU,Inspector,Logger
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] ""  VCU,Inspector,Logger
+
+BO_ 257 KR_SAFETY_FAULTS: 8 krBMS_Master
+ SG_ active_fault_mask_lo : 0|32@1+ (1,0) [0|4294967295] ""  VCU,Inspector
+ SG_ latched_fault_mask_lo : 32|32@1+ (1,0) [0|4294967295] ""  VCU,Inspector
+
+BO_ 258 KR_PACK_ELECTRICAL: 8 krBMS_Master
+ SG_ pack_v_sum_V : 0|16@1+ (0.1,0) [0.0|6553.4] "V"  VCU,Inspector
+ SG_ pack_v_hv_V : 16|16@1+ (0.1,0) [0.0|6553.4] "V"  VCU,Inspector
+ SG_ pack_curr_A : 32|16@1- (0.1,0) [-3276.7|3276.7] "A"  VCU,Inspector
+ SG_ curr_status : 48|4@1+ (1,0) [0|15] ""  VCU,Inspector
+ SG_ hv_v_status : 52|4@1+ (1,0) [0|15] ""  VCU,Inspector
+ SG_ sum_v_status : 56|3@1+ (1,0) [0|7] ""  VCU,Inspector
+ SG_ plaus_ok : 59|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ plaus_checked : 60|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ oc_hw_alert : 61|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ curr_backend : 62|2@1+ (1,0) [0|3] ""  VCU,Inspector
+
+BO_ 259 KR_CELL_STATS: 8 krBMS_Master
+ SG_ min_cell_V : 0|16@1+ (0.001,0) [0.0|65.534] "V"  VCU,Inspector
+ SG_ max_cell_V : 16|16@1+ (0.001,0) [0.0|65.534] "V"  VCU,Inspector
+ SG_ avg_cell_V : 32|16@1+ (0.001,0) [0.0|65.534] "V"  VCU,Inspector
+ SG_ min_cell_sg : 48|8@1+ (1,0) [0|254] ""  VCU,Inspector
+ SG_ max_cell_sg : 56|8@1+ (1,0) [0|254] ""  VCU,Inspector
+
+BO_ 260 KR_TEMP_STATS: 8 krBMS_Master
+ SG_ min_temp_C : 0|16@1- (0.1,0) [-3276.7|3276.7] "degC"  VCU,Inspector
+ SG_ max_temp_C : 16|16@1- (0.1,0) [-3276.7|3276.7] "degC"  VCU,Inspector
+ SG_ avg_temp_C : 32|16@1- (0.1,0) [-3276.7|3276.7] "degC"  VCU,Inspector
+ SG_ min_sensor_idx : 48|8@1+ (1,0) [0|254] ""  VCU,Inspector
+ SG_ max_sensor_idx : 56|8@1+ (1,0) [0|254] ""  VCU,Inspector
+
+BO_ 261 KR_ESTIMATION: 8 krBMS_Master
+ SG_ soc_pct : 0|16@1+ (0.01,0) [0.0|100.0] "%"  VCU,Inspector
+ SG_ soh_cap_pct : 16|8@1+ (0.5,0) [0.0|100.0] "%"  VCU,Inspector
+ SG_ soh_res_pct : 24|8@1+ (0.5,0) [0.0|127.0] "%"  VCU,Inspector
+ SG_ est_state : 32|4@1+ (1,0) [0|15] ""  VCU,Inspector
+ SG_ model_id : 36|4@1+ (1,0) [0|15] ""  VCU,Inspector
+ SG_ provenance : 40|3@1+ (1,0) [0|7] ""  VCU,Inspector
+ SG_ soc_valid : 43|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ soh_valid : 44|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ soh_cap_valid : 45|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ soh_res_valid : 46|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ num_fallback : 47|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ soc_conf_pct : 48|8@1+ (1,0) [0|100] "%"  VCU,Inspector
+ SG_ est_r0_mOhm : 56|8@1+ (0.5,0) [0.0|127.0] "mOhm"  VCU,Inspector
+
+BO_ 262 KR_CURRENT_LIMITS: 8 krBMS_Master
+ SG_ dcl_A : 0|16@1+ (0.1,0) [0.0|6553.4] "A"  VCU,Inspector
+ SG_ ccl_A : 16|16@1+ (0.1,0) [0.0|6553.4] "A"  VCU,Inspector
+ SG_ oplim_state : 32|4@1+ (1,0) [0|15] ""  VCU,Inspector
+ SG_ oplim_prov : 36|2@1+ (1,0) [0|3] ""  VCU,Inspector
+ SG_ oplim_valid : 38|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ dcl_inhib : 39|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ dcl_reason : 40|4@1+ (1,0) [0|15] ""  VCU,Inspector
+ SG_ ccl_reason : 44|4@1+ (1,0) [0|15] ""  VCU,Inspector
+ SG_ dcl_lim_ch : 48|8@1+ (1,0) [0|254] ""  VCU,Inspector
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] ""  VCU,Inspector
+
+BO_ 263 KR_BMS_SHUTDOWN_STATE: 8 krBMS_Master
+ SG_ bms_state : 0|4@1+ (1,0) [0|15] ""  VCU,Inspector
+ SG_ alive_cnt : 4|4@1+ (1,0) [0|15] ""  VCU,Inspector
+ SG_ logical_ams_ok : 8|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ sdc_sw_latch : 9|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ phys_sdc_known : 10|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ phys_sdc_closed : 11|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ ext_latch_active : 12|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ hw_auth : 13|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ afe_comm_status : 14|2@1+ (1,0) [0|3] ""  VCU,Inspector
+ SG_ pack_v_diff_V : 16|16@1- (0.01,0) [-327.67|327.67] "V"  VCU,Inspector
+ SG_ first_crit_fault : 32|8@1+ (1,0) [0|255] ""  VCU,Inspector
+ SG_ crit_event_cnt : 40|8@1+ (1,0) [0|255] ""  VCU,Inspector
+ SG_ can_bus_off : 48|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ can_err_passive : 49|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ port_a_ok : 50|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ port_b_ok : 51|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ redundant_ring : 52|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ ccl_inhib : 53|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ est_used : 54|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ soh_used : 55|1@1+ (1,0) [0|1] ""  VCU,Inspector
+ SG_ crc8 : 56|8@1+ (1,0) [0|255] ""  VCU,Inspector
+
+BO_ 264 KR_BALANCING_STATUS: 8 krBMS_Master
+ SG_ bal_state : 0|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ bal_prov : 4|2@1+ (1,0) [0|3] ""  Inspector
+ SG_ bal_hw_auth : 6|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ obs_state_known : 7|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ inhibit_reason : 8|8@1+ (1,0) [0|255] ""  Inspector
+ SG_ req_channel_cnt : 16|8@1+ (1,0) [0|130] ""  Inspector
+ SG_ obs_channel_cnt : 24|8@1+ (1,0) [0|130] ""  Inspector
+ SG_ bal_active : 32|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ mute_active : 33|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ readback_mismatch : 34|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ unintended_active : 35|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ state_unverifiable : 36|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ cmd_rejected : 37|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ not_achieved : 38|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ obs_unavailable : 39|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ session_elapsed_s : 40|16@1+ (1,0) [0|65534] "s"  Inspector
+ SG_ req_gen_lsb : 56|8@1+ (1,0) [0|255] ""  Inspector
+
+BO_ 265 KR_EXTERNAL_STATUS: 8 krBMS_Master
+ SG_ ext_imd_known : 0|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ ext_imd_ok : 1|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ ext_charger_present : 2|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ ext_charger_icd_verified : 3|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ ext_air_fb_known : 4|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ ext_air_closed : 5|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ ext_vcu_known : 6|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ ext_precharge_done : 7|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ imd_iso_kOhm : 8|16@1+ (1,0) [0|65534] "kOhm"  Inspector
+ SG_ charger_target_V : 24|16@1+ (0.1,0) [0.0|6553.4] "V"  Inspector
+ SG_ charger_target_I : 40|16@1+ (0.1,0) [0.0|6553.4] "A"  Inspector
+ SG_ ext_unavail_reason : 56|8@1+ (1,0) [0|255] ""  Inspector
+
+BO_ 266 KR_ENERGY_CHARGE: 8 krBMS_Master
+ SG_ cum_net_charge_Ah : 0|32@1- (0.001,0) [-2147483.647|2147483.647] "Ah"  Inspector
+ SG_ cum_abs_throughput_Ah : 32|32@1+ (0.001,0) [0.0|4294967.294] "Ah"  Inspector
+
+BO_ 267 KR_SYSTEM_HEALTH: 8 krBMS_Master
+ SG_ fw_major : 0|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ fw_minor : 4|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ fw_patch : 8|8@1+ (1,0) [0|255] ""  Inspector
+ SG_ afe_valid_cnt : 16|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ reset_cause : 20|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ tx_ovf_cnt : 24|8@1+ (1,0) [0|255] ""  Inspector
+ SG_ rx_ovf_cnt : 32|8@1+ (1,0) [0|255] ""  Inspector
+ SG_ can_tec : 40|8@1+ (1,0) [0|255] ""  Inspector
+ SG_ can_rec : 48|8@1+ (1,0) [0|255] ""  Inspector
+ SG_ curr_gap_cnt_lsb : 56|8@1+ (1,0) [0|255] ""  Inspector
+
+BO_ 288 KR_SEG_TELEMETRY_0: 8 krBMS_Master
+ SG_ seg_min_V : 0|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ seg_max_V : 16|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ seg_valid_cells : 32|5@1+ (1,0) [0|26] ""  Inspector
+ SG_ seg_index : 37|3@1+ (1,0) [0|4] ""  Inspector
+ SG_ seg_valid_temps : 40|8@1+ (1,0) [0|160] ""  Inspector
+ SG_ seg_min_temp_C : 48|8@1- (1,0) [-127|127] "degC"  Inspector
+ SG_ seg_max_temp_C : 56|8@1- (1,0) [-127|127] "degC"  Inspector
+
+BO_ 289 KR_SEG_TELEMETRY_1: 8 krBMS_Master
+ SG_ seg_min_V : 0|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ seg_max_V : 16|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ seg_valid_cells : 32|5@1+ (1,0) [0|26] ""  Inspector
+ SG_ seg_index : 37|3@1+ (1,0) [0|4] ""  Inspector
+ SG_ seg_valid_temps : 40|8@1+ (1,0) [0|160] ""  Inspector
+ SG_ seg_min_temp_C : 48|8@1- (1,0) [-127|127] "degC"  Inspector
+ SG_ seg_max_temp_C : 56|8@1- (1,0) [-127|127] "degC"  Inspector
+
+BO_ 290 KR_SEG_TELEMETRY_2: 8 krBMS_Master
+ SG_ seg_min_V : 0|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ seg_max_V : 16|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ seg_valid_cells : 32|5@1+ (1,0) [0|26] ""  Inspector
+ SG_ seg_index : 37|3@1+ (1,0) [0|4] ""  Inspector
+ SG_ seg_valid_temps : 40|8@1+ (1,0) [0|160] ""  Inspector
+ SG_ seg_min_temp_C : 48|8@1- (1,0) [-127|127] "degC"  Inspector
+ SG_ seg_max_temp_C : 56|8@1- (1,0) [-127|127] "degC"  Inspector
+
+BO_ 291 KR_SEG_TELEMETRY_3: 8 krBMS_Master
+ SG_ seg_min_V : 0|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ seg_max_V : 16|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ seg_valid_cells : 32|5@1+ (1,0) [0|26] ""  Inspector
+ SG_ seg_index : 37|3@1+ (1,0) [0|4] ""  Inspector
+ SG_ seg_valid_temps : 40|8@1+ (1,0) [0|160] ""  Inspector
+ SG_ seg_min_temp_C : 48|8@1- (1,0) [-127|127] "degC"  Inspector
+ SG_ seg_max_temp_C : 56|8@1- (1,0) [-127|127] "degC"  Inspector
+
+BO_ 292 KR_SEG_TELEMETRY_4: 8 krBMS_Master
+ SG_ seg_min_V : 0|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ seg_max_V : 16|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ seg_valid_cells : 32|5@1+ (1,0) [0|26] ""  Inspector
+ SG_ seg_index : 37|3@1+ (1,0) [0|4] ""  Inspector
+ SG_ seg_valid_temps : 40|8@1+ (1,0) [0|160] ""  Inspector
+ SG_ seg_min_temp_C : 48|8@1- (1,0) [-127|127] "degC"  Inspector
+ SG_ seg_max_temp_C : 56|8@1- (1,0) [-127|127] "degC"  Inspector
+
+BO_ 512 KR_CELL_BULK_META: 8 krBMS_Master
+ SG_ sweep_gen : 0|8@1+ (1,0) [0|255] ""  Inspector
+ SG_ total_frames : 8|8@1+ (1,0) [0|44] ""  Inspector
+ SG_ total_groups : 16|8@1+ (1,0) [0|130] ""  Inspector
+ SG_ valid_count : 24|8@1+ (1,0) [0|130] ""  Inspector
+ SG_ overall_status : 32|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ afe_comm_status : 36|2@1+ (1,0) [0|3] ""  Inspector
+ SG_ sweep_complete : 38|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ meta_resv : 39|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ acq_ts_ms_lo : 40|16@1+ (1,0) [0|65535] "ms"  Inspector
+ SG_ cfg_crc8 : 56|8@1+ (1,0) [0|255] ""  Inspector
+
+BO_ 513 KR_CELL_BULK_DATA: 8 krBMS_Master
+ SG_ mux_idx : 0|8@1+ (1,0) [0|43] ""  Inspector
+ SG_ gen_nibble : 8|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ v0_valid : 12|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ v1_valid : 13|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ v2_valid : 14|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ is_partial : 15|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ cell_v_slot0_V : 16|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ cell_v_slot1_V : 32|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+ SG_ cell_v_slot2_V : 48|16@1+ (0.001,0) [0.0|65.534] "V"  Inspector
+
+BO_ 514 KR_BAL_MASK_DATA: 8 krBMS_Master
+ SG_ mask_mux_idx : 0|8@1+ (1,0) [0|5] ""  Inspector
+ SG_ mask_gen_nibble : 8|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ is_observed_mask : 12|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ obs_known : 13|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ mask_resv : 14|2@1+ (1,0) [0|3] ""  Inspector
+ SG_ bitmap_chunk_48 : 16|48@1+ (1,0) [0|281474976710655] ""  Inspector
+
+BO_ 768 KR_TEMP_BULK_META: 8 krBMS_Master
+ SG_ sweep_gen : 0|8@1+ (1,0) [0|255] ""  Inspector
+ SG_ total_frames : 8|8@1+ (1,0) [0|54] ""  Inspector
+ SG_ active_sensor_cnt : 16|8@1+ (1,0) [0|160] ""  Inspector
+ SG_ valid_count : 24|8@1+ (1,0) [0|160] ""  Inspector
+ SG_ overall_status : 32|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ afe_comm_status : 36|2@1+ (1,0) [0|3] ""  Inspector
+ SG_ sweep_complete : 38|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ meta_resv : 39|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ acq_ts_ms_lo : 40|16@1+ (1,0) [0|65535] "ms"  Inspector
+ SG_ cfg_crc8 : 56|8@1+ (1,0) [0|255] ""  Inspector
+
+BO_ 769 KR_TEMP_BULK_DATA: 8 krBMS_Master
+ SG_ mux_idx : 0|8@1+ (1,0) [0|53] ""  Inspector
+ SG_ gen_nibble : 8|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ t0_valid : 12|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ t1_valid : 13|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ t2_valid : 14|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ is_partial : 15|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ temp_slot0_C : 16|16@1- (0.1,0) [-3276.7|3276.7] "degC"  Inspector
+ SG_ temp_slot1_C : 32|16@1- (0.1,0) [-3276.7|3276.7] "degC"  Inspector
+ SG_ temp_slot2_C : 48|16@1- (0.1,0) [-3276.7|3276.7] "degC"  Inspector
+
+BO_ 1536 KR_FAULT_EVENT: 8 krBMS_Master
+ SG_ fault_id : 0|8@1+ (1,0) [0|255] ""  Inspector,Logger
+ SG_ event_type : 8|4@1+ (1,0) [0|15] ""  Inspector,Logger
+ SG_ severity : 12|4@1+ (1,0) [0|15] ""  Inspector,Logger
+ SG_ channel_or_dev : 16|16@1+ (1,0) [0|65534] ""  Inspector,Logger
+ SG_ meas_value_i16 : 32|16@1- (1,0) [-32767|32767] ""  Inspector,Logger
+ SG_ bms_state : 48|4@1+ (1,0) [0|15] ""  Inspector,Logger
+ SG_ meas_status : 52|4@1+ (1,0) [0|15] ""  Inspector,Logger
+ SG_ event_seq_lsb : 56|8@1+ (1,0) [0|255] ""  Inspector,Logger
+
+BO_ 1537 KR_BUILD_IDENTITY: 8 krBMS_Master
+ SG_ proto_major : 0|8@1+ (1,0) [0|255] ""  Inspector
+ SG_ proto_minor : 8|8@1+ (1,0) [0|255] ""  Inspector
+ SG_ fw_major : 16|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ fw_minor : 20|4@1+ (1,0) [0|15] ""  Inspector
+ SG_ fw_patch : 24|8@1+ (1,0) [0|255] ""  Inspector
+ SG_ cfg_origin : 32|3@1+ (1,0) [0|7] ""  Inspector
+ SG_ is_target_hw : 35|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ calibrated : 36|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ limits_verified : 37|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ bal_hw_verified : 38|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ sdc_hw_verified : 39|1@1+ (1,0) [0|1] ""  Inspector
+ SG_ cfg_crc16_lo : 40|16@1+ (1,0) [0|65535] ""  Inspector
+ SG_ curr_backend : 56|8@1+ (1,0) [0|255] ""  Inspector
+
+BA_DEF_  "BusType" STRING ;
+BA_DEF_ BO_  "GenMsgCycleTime" INT 0 65535;
+BA_DEF_ BO_  "VFrameFormat" ENUM  "StandardCAN","ExtendedCAN";
+BA_DEF_DEF_  "BusType" "CAN";
+BA_DEF_DEF_  "GenMsgCycleTime" 0;
+BA_DEF_DEF_  "VFrameFormat" "StandardCAN";
+BA_ "BusType" "CAN";
+CM_ BO_ 256 "Periodic BMS protocol identity, state, alive counter, restart flag and SAE-J1850 CRC-8.";
+BA_ "GenMsgCycleTime" BO_ 256 20;
+BA_ "VFrameFormat" BO_ 256 0;
+CM_ BO_ 257 "32-bit active and latched fault masks (transmitted periodically and on critical transition).";
+BA_ "GenMsgCycleTime" BO_ 257 20;
+BA_ "VFrameFormat" BO_ 257 0;
+CM_ BO_ 258 "Pack sum voltage, independent HV voltage, signed current (+ = discharge per ASM-007), plausibility.";
+BA_ "GenMsgCycleTime" BO_ 258 20;
+BA_ "VFrameFormat" BO_ 258 0;
+CM_ BO_ 259 "Pack cell voltage extrema and series-group indices (0..129; 0xFF invalid).";
+BA_ "GenMsgCycleTime" BO_ 259 50;
+BA_ "VFrameFormat" BO_ 259 0;
+CM_ BO_ 260 "Temperature statistics across active configured channels (-3276.8 = invalid).";
+BA_ "GenMsgCycleTime" BO_ 260 100;
+BA_ "VFrameFormat" BO_ 260 0;
+CM_ BO_ 261 "SOC, separate SOH capability indicators, model identity and explicit provenance.";
+BA_ "GenMsgCycleTime" BO_ 261 100;
+BA_ "VFrameFormat" BO_ 261 0;
+CM_ BO_ 262 "Advisory nonnegative DCL and CCL magnitudes with provenance, inhibit flags and CRC-8.";
+BA_ "GenMsgCycleTime" BO_ 262 20;
+BA_ "VFrameFormat" BO_ 262 0;
+CM_ BO_ 263 "BMS state machine, logical vs physical SDC status, isoSPI links and CRC-8.";
+BA_ "GenMsgCycleTime" BO_ 263 20;
+BA_ "VFrameFormat" BO_ 263 0;
+CM_ BO_ 264 "Separated requested vs observed passive balancing supervision summary.";
+BA_ "GenMsgCycleTime" BO_ 264 200;
+BA_ "VFrameFormat" BO_ 264 0;
+CM_ BO_ 265 "Explicit unavailable publication for unintegrated external hardware interfaces.";
+BA_ "GenMsgCycleTime" BO_ 265 200;
+BA_ "VFrameFormat" BO_ 265 0;
+CM_ BO_ 266 "Signed cumulative net Ah and unsigned cumulative throughput Ah (0x80000000 / 0xFFFFFFFF = overflow/invalid).";
+BA_ "GenMsgCycleTime" BO_ 266 500;
+BA_ "VFrameFormat" BO_ 266 0;
+CM_ BO_ 267 "Firmware identity, AFE health count, reset cause, queue overflow counters, CAN TEC/REC.";
+BA_ "GenMsgCycleTime" BO_ 267 200;
+BA_ "VFrameFormat" BO_ 267 0;
+CM_ BO_ 288 "Electrical segment 0 (26s4p SG 0..25) voltage and temperature summary (-128 = invalid temp).";
+BA_ "GenMsgCycleTime" BO_ 288 200;
+BA_ "VFrameFormat" BO_ 288 0;
+CM_ BO_ 289 "Electrical segment 1 (26s4p SG 26..51) summary.";
+BA_ "GenMsgCycleTime" BO_ 289 200;
+BA_ "VFrameFormat" BO_ 289 0;
+CM_ BO_ 290 "Electrical segment 2 (26s4p SG 52..77) summary.";
+BA_ "GenMsgCycleTime" BO_ 290 200;
+BA_ "VFrameFormat" BO_ 290 0;
+CM_ BO_ 291 "Electrical segment 3 (26s4p SG 78..103) summary.";
+BA_ "GenMsgCycleTime" BO_ 291 200;
+BA_ "VFrameFormat" BO_ 291 0;
+CM_ BO_ 292 "Electrical segment 4 (26s4p SG 104..129) summary.";
+BA_ "GenMsgCycleTime" BO_ 292 200;
+BA_ "VFrameFormat" BO_ 292 0;
+CM_ BO_ 512 "Generation-coherent 130-group cell sweep metadata frame.";
+BA_ "GenMsgCycleTime" BO_ 512 500;
+BA_ "VFrameFormat" BO_ 512 0;
+CM_ BO_ 513 "Multiplexed 3-group cell voltage sweep frame (mux 0..43 covers 130 SGs; frame 43 has 1 valid + 2 invalid 0xFFFF).";
+BA_ "GenMsgCycleTime" BO_ 513 500;
+BA_ "VFrameFormat" BO_ 513 0;
+CM_ BO_ 514 "Separated 130-SG balancing requested (mux 0..2) and observed (mux 3..5) bitmask sweep (48 bits/frame).";
+BA_ "GenMsgCycleTime" BO_ 514 1000;
+BA_ "VFrameFormat" BO_ 514 0;
+CM_ BO_ 768 "Generation-coherent configurable temperature sweep metadata (supports up to 160 channels / 54 frames).";
+BA_ "GenMsgCycleTime" BO_ 768 500;
+BA_ "VFrameFormat" BO_ 768 0;
+CM_ BO_ 769 "Multiplexed 3-channel temperature sweep frame (mux 0..53 covers up to 160 channels; -3276.8 C = invalid).";
+BA_ "GenMsgCycleTime" BO_ 769 500;
+BA_ "VFrameFormat" BO_ 769 0;
+CM_ BO_ 1536 "Rate-limited fault transition event and freeze-frame diagnostic value.";
+BA_ "GenMsgCycleTime" BO_ 1536 0;
+BA_ "VFrameFormat" BO_ 1536 0;
+CM_ BO_ 1537 "Firmware build version, configuration provenance, verification flags and CRC-16.";
+BA_ "GenMsgCycleTime" BO_ 1537 1000;
+BA_ "VFrameFormat" BO_ 1537 0;

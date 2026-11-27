@@ -1,0 +1,84 @@
+# krBMS Public Repository Ignore Rules
+
+# External public SDKs (fetched locally per docs/getting-started.md)
+/external/
+
+# Build & CMake / Ninja outputs
+/build/
+/out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+Makefile
+*.o
+*.obj
+*.d
+*.a
+*.lib
+*.elf
+*.bin
+*.hex
+*.srec
+*.map
+*.lst
+*.su
+*.cyclo
+*.gcno
+*.gcda
+*.gcov
+coverage/
+lcov/
+
+# Binaries & archives
+*.exe
+*.msi
+*.dll
+*.zip
+*.7z
+*.tar.gz
+*.rar
+
+# IDE & OS caches
+.vscode/
+.vs/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# MATLAB / Simulink generated caches & large binary outputs
+slprj/
+*.slxc
+*.autosave
+*.mex*
+*.mat~
+models/results/*.mat
+/system_validation_session.asc
+
+# Logs, temporary files & secrets
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12

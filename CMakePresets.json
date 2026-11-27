@@ -1,0 +1,157 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 24,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "Debug",
+      "displayName": "ARM STM32G473 Debug (-Og -g3)",
+      "description": "Cross-compile non-actuating STM32G473RET6 firmware + Native FreeRTOS (Debug)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/arm-debug",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi-gcc.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "KRBMS_BUILD_TARGET": "STM32G473",
+        "CMAKE_C_FLAGS_DEBUG": "-Og -g3"
+      }
+    },
+    {
+      "name": "Release",
+      "displayName": "ARM STM32G473 Release (-O2 -g)",
+      "description": "Cross-compile non-actuating STM32G473RET6 firmware + Native FreeRTOS (Release)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/arm-release",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/arm-none-eabi-gcc.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "KRBMS_BUILD_TARGET": "STM32G473",
+        "CMAKE_C_FLAGS_RELEASE": "-O2 -g"
+      }
+    },
+    {
+      "name": "HostTest",
+      "displayName": "Host Unit & Platform Tests (GCC + Unity + CTest)",
+      "description": "Native host build for hardware-independent core, configuration, timebase, data manager, and safety tests",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-test",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "gcc",
+        "KRBMS_BUILD_TARGET": "HOST",
+        "KRBMS_ENABLE_COVERAGE": "OFF",
+        "KRBMS_ENABLE_SANITIZERS": "OFF",
+        "KRBMS_BUILD_SIL": "OFF"
+      }
+    },
+    {
+      "name": "SIL",
+      "displayName": "Host SIL Simulation",
+      "description": "Native host build running virtual-clock SIL scenarios and bridge executables",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/sil",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "gcc",
+        "KRBMS_BUILD_TARGET": "HOST",
+        "KRBMS_BUILD_SIL": "ON",
+        "KRBMS_ENABLE_COVERAGE": "OFF"
+      }
+    },
+    {
+      "name": "Coverage",
+      "displayName": "Host Coverage (gcov)",
+      "description": "Native host test build instrumented with --coverage for gcov analysis",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/coverage",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "gcc",
+        "KRBMS_BUILD_TARGET": "HOST",
+        "KRBMS_ENABLE_COVERAGE": "ON",
+        "KRBMS_BUILD_SIL": "OFF"
+      }
+    },
+    {
+      "name": "StaticAnalysis",
+      "displayName": "Host Static Analysis (Cppcheck)",
+      "description": "Configures host target to run Cppcheck static analysis across krBMS C11 firmware modules",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/static-analysis",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "gcc",
+        "KRBMS_BUILD_TARGET": "HOST",
+        "KRBMS_BUILD_SIL": "OFF"
+      }
+    },
+    {
+      "name": "LinuxASanUBSan",
+      "displayName": "Linux Host ASan + UBSan",
+      "description": "Configure Host + SIL under AddressSanitizer & UndefinedBehaviorSanitizer on Linux GCC/Clang",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux-asan-ubsan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "KRBMS_BUILD_TARGET": "HOST",
+        "KRBMS_BUILD_SIL": "ON",
+        "KRBMS_ENABLE_COVERAGE": "OFF",
+        "KRBMS_SANITIZER_MODE": "ASAN_UBSAN"
+      }
+    },
+    {
+      "name": "LinuxTSan",
+      "displayName": "Linux Host ThreadSanitizer",
+      "description": "Configure Host + Concurrency tests under ThreadSanitizer on Linux GCC/Clang",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux-tsan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "KRBMS_BUILD_TARGET": "HOST",
+        "KRBMS_BUILD_SIL": "OFF",
+        "KRBMS_ENABLE_COVERAGE": "OFF",
+        "KRBMS_SANITIZER_MODE": "TSAN"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "Debug", "configurePreset": "Debug" },
+    { "name": "Release", "configurePreset": "Release" },
+    { "name": "HostTest", "configurePreset": "HostTest" },
+    { "name": "SIL", "configurePreset": "SIL" },
+    { "name": "Coverage", "configurePreset": "Coverage" },
+    { "name": "StaticAnalysis", "configurePreset": "StaticAnalysis", "targets": ["static_analysis"] },
+    { "name": "LinuxASanUBSan", "configurePreset": "LinuxASanUBSan" },
+    { "name": "LinuxTSan", "configurePreset": "LinuxTSan" }
+  ],
+  "testPresets": [
+    {
+      "name": "HostTest",
+      "configurePreset": "HostTest",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "SIL",
+      "configurePreset": "SIL",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "Coverage",
+      "configurePreset": "Coverage",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "LinuxASanUBSan",
+      "configurePreset": "LinuxASanUBSan",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "LinuxTSan",
+      "configurePreset": "LinuxTSan",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

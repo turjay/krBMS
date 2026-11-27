@@ -1,0 +1,37 @@
+name: krBMS Extended Verification (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      endurance_ticks:
+        description: "Endurance 10ms ticks (8640000 = 24h; 180000 = 30min quick)"
+        required: true
+        default: "8640000"
+
+permissions:
+  contents: read
+
+jobs:
+  mutation-and-endurance:
+    name: Controlled Mutation Campaign & Long-Duration SIL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc g++ python3
+
+      - name: Run controlled mutation testing campaign
+        run: |
+          python3 tools/verification/run_mutation_tests.py
+          git diff --exit-code firmware/
+
+      - name: Build & run optimized (-O2) endurance SIL
+        run: |
+          cmake --preset SIL -DCMAKE_BUILD_TYPE=Release
+          cmake --build --preset SIL --target kr_endurance_sil
+          ./build/sil/kr_endurance_sil "${{ inputs.endurance_ticks }}"
