@@ -32,7 +32,7 @@ static void build_healthy_snapshots(const kr_cfg_bundle_t *cfg,
     cv->valid_count = KR_PACK_SERIES_GROUPS;
     for (i = 0U; i < KR_PACK_SERIES_GROUPS; i++) {
         cv->cell_mv[i] = 3650U;
-        cv->valid_bitmap[i >> 5U] |= (1UL << (i & 31U));
+        cv->valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U));
     }
 
     memset(tm, 0, sizeof(*tm));
@@ -46,7 +46,7 @@ static void build_healthy_snapshots(const kr_cfg_bundle_t *cfg,
     tm->valid_count = tm->active_sensor_count;
     for (i = 0U; i < tm->active_sensor_count; i++) {
         tm->temp_ddegc[i] = 250;
-        tm->valid_bitmap[i >> 5U] |= (1UL << (i & 31U));
+        tm->valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U));
     }
 
     memset(pk, 0, sizeof(*pk));
@@ -156,7 +156,7 @@ void test_invariants_config_missing_sim_and_sdc_non_auth(void) {
     /* INV-02: Missing/invalid measurement after startup grace cannot appear healthy */
     init_sim_supervisor(&cfg);
     step_to_monitoring(&cfg, &cv, &tm, &pk, &diag, &obs, &in, &snap);
-    cv.valid_bitmap[0] &= ~1UL; /* Missing group 0 */
+    cv.valid_bitmap[0] &= ~UINT32_C(1); /* Missing group 0 */
     cv.complete = false;
     cv.valid_count = 129U;
     cv.overall_status = KR_MEAS_INVALID;
@@ -185,7 +185,7 @@ void test_invariants_shutdown_isolation_latching_and_stale_guards(void) {
     for (k = 0U; k < 35U; k++) {
         in.can_bus_off = ((k % 2U) == 0U);
         in.est_diverged = !in.can_bus_off;
-        TEST_ASSERT_EQUAL_INT(KR_OK, kr_safety_eval_ext(50UL + (uint32_t)k, &in, &snap));
+        TEST_ASSERT_EQUAL_INT(KR_OK, kr_safety_eval_ext(UINT32_C(50) + (uint32_t)k, &in, &snap));
         /* Non-critical warnings MUST NEVER drop AMS_IN (INV-05/06/15 check) */
         TEST_ASSERT_TRUE(snap.logical_ams_in_ok_req);
     }

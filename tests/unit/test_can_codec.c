@@ -109,7 +109,7 @@ void test_can_codec_golden_vectors_match_expected_wire_bytes(void) {
         cv.generation = 3UL;
         cv.acq_timestamp_ms = 500UL;
         cv.cell_mv[129] = 3606U;
-        cv.valid_bitmap[129U >> 5U] |= (1UL << (129U & 31U));
+        cv.valid_bitmap[129U >> 5U] |= (UINT32_C(1) << (129U & 31U));
         TEST_ASSERT_EQUAL_INT(KR_OK, kr_can_encode_cell_mux_frame(&cv, 43U, &f));
         TEST_ASSERT_EQUAL_UINT8_ARRAY(exp, f.data, 8U);
     }
@@ -351,7 +351,7 @@ void test_can_codec_all_remaining_frames_invalid_sentinels_and_rx_guard(void) {
 
     bal.bal_state = 5U; bal.bal_hw_authorized = false; bal.obs_state_known = true;
     bal.active_channel_count = 2U; bal.obs_channel_count = 2U;
-    bal.req_mask[0] = (1UL << 5U); bal.active_mask[0] = (1UL << 5U);
+    bal.req_mask[0] = (UINT32_C(1) << 5U); bal.active_mask[0] = (UINT32_C(1) << 5U);
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_can_encode_balancing_status(20UL, &bal, &f));
     TEST_ASSERT_EQUAL_INT(KR_CAN_RX_OK_READONLY_IGNORED, kr_can_validate_rx_frame(&f));
 

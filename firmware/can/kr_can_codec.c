@@ -23,8 +23,8 @@ static void init_std_frame(uint16_t std_id, uint32_t now_ms, kr_can_frame_t *out
 }
 
 static void put_u16_le(uint8_t *buf, size_t off, uint16_t val) {
-    buf[off] = (uint8_t)(val & 0xFFU);
-    buf[off + 1U] = (uint8_t)((val >> 8U) & 0xFFU);
+    buf[off] = (uint8_t)((unsigned int)val & 0xFFU);
+    buf[off + 1U] = (uint8_t)(((unsigned int)val >> 8U) & 0xFFU);
 }
 
 static void put_i16_le(uint8_t *buf, size_t off, int16_t val) {
@@ -60,7 +60,7 @@ static uint16_t scale_u32_to_u16_div(uint32_t val, uint32_t div_u, bool valid) {
     if (!valid || (div_u == 0UL)) {
         return KR_CAN_INV_U16;
     }
-    scaled = (val + (div_u / 2UL)) / div_u;
+    scaled = (val + (div_u / UINT32_C(2))) / div_u;
     if (scaled >= (uint32_t)KR_CAN_INV_U16) {
         return KR_CAN_INV_U16;
     }
@@ -98,8 +98,8 @@ uint8_t kr_can_crc8_j1850(const uint8_t *data, size_t len) {
         crc ^= data[i];
         for (b = 0U; b < 8U; b++) {
             crc = ((crc & 0x80U) != 0U)
-                      ? (uint8_t)(((crc << 1U) ^ 0x1DU) & 0xFFU)
-                      : (uint8_t)((crc << 1U) & 0xFFU);
+                      ? (uint8_t)((((unsigned int)crc << 1U) ^ 0x1DU) & 0xFFU)
+                      : (uint8_t)(((unsigned int)crc << 1U) & 0xFFU);
         }
     }
     return (uint8_t)(crc ^ 0xFFU);
@@ -129,7 +129,7 @@ kr_status_t kr_can_encode_heartbeat(uint32_t now_ms, uint8_t alive_cnt, bool res
     if ((in != NULL) && in->is_target_hw) { flags |= 0x20U; }
     if (restarted)                        { flags |= 0x40U; }
     out->data[3] = flags;
-    uptime_s = (now_ms / 1000UL) & 0x00FFFFFFUL;
+    uptime_s = (now_ms / UINT32_C(1000)) & UINT32_C(0x00FFFFFF);
     put_u24_le(out->data, 4U, uptime_s);
     out->data[7] = kr_can_crc8_j1850(out->data, 7U);
     return KR_OK;

@@ -130,7 +130,7 @@ void test_bms_sm_unauthorized_timeout_precedence_and_non_clearable_latch(void) {
     in.now_ms = 0xFFFFFF10UL;
     (void)kr_bms_sm_step(&in, &out); /* SELF_TEST entry = 0xFFFFFF10 */
     TEST_ASSERT_EQUAL_INT(KR_STATE_SELF_TEST, out.state);
-    in.now_ms = (uint32_t)(0xFFFFFF10UL + 1001UL);
+    in.now_ms = (uint32_t)(UINT32_C(0xFFFFFF10) + UINT32_C(1001));
     (void)kr_bms_sm_step(&in, &out);
     TEST_ASSERT_EQUAL_INT(KR_STATE_FAULT_LATCHED, out.state);
 

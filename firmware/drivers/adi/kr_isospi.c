@@ -257,7 +257,7 @@ kr_status_t kr_isospi_transceive(kr_isospi_ctx_t *ctx,
     bus = select_bus(ctx, dir);
     ctx->diag.state = KR_ISOSPI_STATE_IN_PROGRESS;
     ctx->diag.active_dir = dir;
-    ctx->active_xfer_id = (ctx->active_xfer_id == UINT32_MAX) ? 1UL : (ctx->active_xfer_id + 1UL);
+    ctx->active_xfer_id = (ctx->active_xfer_id == UINT32_MAX) ? UINT32_C(1) : (ctx->active_xfer_id + UINT32_C(1));
 
     for (attempt = 0U; attempt <= ctx->cfg.max_retries; attempt++) {
         uint32_t t_start_us = 0UL;

@@ -35,7 +35,7 @@ static void fill_bal_inputs(uint32_t now_ms,
     cv->valid_count = KR_PACK_SERIES_GROUPS;
     for (i = 0U; i < KR_PACK_SERIES_GROUPS; i++) {
         cv->cell_mv[i] = 3800U;
-        cv->valid_bitmap[i >> 5U] |= (1UL << (i & 31U));
+        cv->valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U));
     }
 
     memset(tm, 0, sizeof(*tm));
@@ -50,7 +50,7 @@ static void fill_bal_inputs(uint32_t now_ms,
     tm->max_temp_ddegc = 250;
     for (i = 0U; i < 20U; i++) {
         tm->temp_ddegc[i] = 250;
-        tm->valid_bitmap[i >> 5U] |= (1UL << (i & 31U));
+        tm->valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U));
     }
 
     memset(pk, 0, sizeof(*pk));
@@ -120,7 +120,7 @@ void test_bal_init_target_fail_closed_and_asym_noncontiguous_mapping(void) {
     g_cfg.crc32 = kr_cfg_compute_crc32(&g_cfg);
 
     memset(sg_mask, 0, sizeof(sg_mask));
-    sg_mask[0] = (1UL << 0U) | (1UL << 1U); /* SG 0 unsupported, SG 1 on dev 0 phys ch 2! */
+    sg_mask[0] = (UINT32_C(1) << 0U) | (UINT32_C(1) << 1U); /* SG 0 unsupported, SG 1 on dev 0 phys ch 2! */
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_bal_project_sg_mask_to_afe(&g_cfg.hw, sg_mask, dev_dcc, &clipped));
     TEST_ASSERT_TRUE(clipped); /* Unsupported SG 0 MUST be clipped cleanly */
     TEST_ASSERT_EQUAL_HEX16((1U << 2U), dev_dcc[0]);
@@ -180,7 +180,7 @@ void test_bal_selection_hysteresis_dwell_timeout_inhibition_and_fb_faults(void) 
     fb.obs_state_known = true;
     fb.req_accepted = true;
     fb.obs_dev_dcc_mask[0] = req.dev_dcc_mask[0];
-    fb.obs_sg_mask[0] = (1UL << 5U);
+    fb.obs_sg_mask[0] = (UINT32_C(1) << 5U);
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_bal_eval(550UL, &cv, &tm, &pk, &saf, &fb, &bsnap, &req, &obs));
     TEST_ASSERT_EQUAL_INT(KR_BAL_STATE_SIMULATED_ACTIVE, bsnap.bal_state);
     TEST_ASSERT_TRUE(bsnap.bal_active);

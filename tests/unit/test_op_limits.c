@@ -33,7 +33,7 @@ static void fill_healthy_inputs(uint32_t now_ms,
     cv->valid_count = KR_PACK_SERIES_GROUPS;
     for (i = 0U; i < KR_PACK_SERIES_GROUPS; i++) {
         cv->cell_mv[i] = 3700U;
-        cv->valid_bitmap[i >> 5U] |= (1UL << (i & 31U));
+        cv->valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U));
     }
 
     memset(tm, 0, sizeof(*tm));
@@ -45,7 +45,7 @@ static void fill_healthy_inputs(uint32_t now_ms,
     tm->complete = true;
     for (i = 0U; i < 20U; i++) {
         tm->temp_ddegc[i] = 250; /* 25.0 degC */
-        tm->valid_bitmap[i >> 5U] |= (1UL << (i & 31U));
+        tm->valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U));
     }
 
     memset(pk, 0, sizeof(*pk));
@@ -99,7 +99,7 @@ void test_oplim_uninit_validation_and_target_fail_closed(void) {
     cfg.dcl_v_lut.x[2] = cfg.dcl_v_lut.x[1]; /* Non-ascending axis */
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_CFG, kr_op_limits_init(&cfg));
     kr_op_limits_build_sim_default_cfg(&cfg);
-    cfg.dcl_v_lut.y_ma[0] = KR_OPLIM_ABS_MAX_CURR_MA + 1UL;
+    cfg.dcl_v_lut.y_ma[0] = KR_OPLIM_ABS_MAX_CURR_MA + UINT32_C(1);
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_CFG, kr_op_limits_init(&cfg));
     kr_op_limits_build_sim_default_cfg(&cfg);
     cfg.provenance = KR_CTRL_PROV_UNSPECIFIED;
@@ -265,12 +265,12 @@ void test_oplim_edge_clamping_bitmap_temp_and_passthrough(void) {
     TEST_ASSERT_EQUAL_INT(KR_OPLIM_REASON_SOH_RES, out.dcl_reason);
 
     /* 4. Bitmap bit cleared and invalid/incomplete temp fail closed */
-    cv.valid_bitmap[0] &= ~(1UL << 0U);
+    cv.valid_bitmap[0] &= ~(UINT32_C(1) << 0U);
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_op_limits_eval(12400UL, &cv, &tm, &pk, &saf, &est, &out));
     TEST_ASSERT_EQUAL_INT(KR_OPLIM_STATE_INVALID_INPUT, out.state);
 
     fill_healthy_inputs(12500UL, &cv, &tm, &pk, &saf, &est);
-    tm.valid_bitmap[0] &= ~(1UL << 0U);
+    tm.valid_bitmap[0] &= ~(UINT32_C(1) << 0U);
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_op_limits_eval(12500UL, &cv, &tm, &pk, &saf, &est, &out));
     TEST_ASSERT_EQUAL_INT(KR_OPLIM_STATE_INVALID_INPUT, out.state);
 

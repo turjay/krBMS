@@ -129,8 +129,8 @@ void test_m10_fuzz_cfg_timebase_curr_accum_meas_val_and_dm(void) {
     uint32_t t_cur = 0xFFFFFF80UL;
     uint64_t prev_abs = 0ULL;
     for (i = 0U; i < 400U; i++) {
-        int32_t curr_ma = (int32_t)((int32_t)(rng_u32() % 400000UL) - 200000L);
-        t_cur = (uint32_t)(t_cur + 10UL);
+        int32_t curr_ma = (int32_t)((int32_t)(rng_u32() % 400000UL) - INT32_C(200000));
+        t_cur = (uint32_t)(t_cur + UINT32_C(10));
         TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_accum_update(&acc, t_cur, curr_ma, KR_MEAS_VALID));
         TEST_ASSERT_TRUE(acc.cum_abs_charge_ma_ms >= prev_abs);
         prev_abs = acc.cum_abs_charge_ma_ms;

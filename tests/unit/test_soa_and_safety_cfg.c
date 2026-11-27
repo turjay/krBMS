@@ -32,7 +32,7 @@ static void init_valid_snapshots(const kr_cfg_bundle_t *cfg,
     cv->pack_v_sum_mv = 474500UL;
     for (i = 0U; i < KR_PACK_SERIES_GROUPS; i++) {
         cv->cell_mv[i] = 3650U;
-        cv->valid_bitmap[i >> 5U] |= (1UL << (i & 31U));
+        cv->valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U));
     }
 
     memset(tm, 0, sizeof(*tm));
@@ -48,7 +48,7 @@ static void init_valid_snapshots(const kr_cfg_bundle_t *cfg,
     tm->max_temp_ddegc = 250;
     for (i = 0U; i < tm->active_sensor_count; i++) {
         tm->temp_ddegc[i] = 250;
-        tm->valid_bitmap[i >> 5U] |= (1UL << (i & 31U));
+        tm->valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U));
     }
 
     memset(pk, 0, sizeof(*pk));
@@ -176,7 +176,7 @@ void test_soa_boundaries_charge_disch_missing_stale_and_unmasked(void) {
 
     /* Charge direction OC boundary & charge thermal thresholds */
     init_valid_snapshots(&cfg, 1000UL, &cv, &tm, &pk);
-    pk.pack_curr_ma = cfg.safety.pack_oc_charge_ma - 1L; /* -50001 mA -> VIOLATION */
+    pk.pack_curr_ma = cfg.safety.pack_oc_charge_ma - INT32_C(1); /* -50001 mA -> VIOLATION */
     tm.temp_ddegc[5] = 460; /* > 450 charge OT, <= 600 discharge OT */
     tm.temp_ddegc[6] = -10; /* < 0 charge UT */
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_soa_evaluate(1000UL, &cfg, &cv, &tm, &pk, true, &soa));
@@ -197,7 +197,7 @@ void test_soa_boundaries_charge_disch_missing_stale_and_unmasked(void) {
 
     /* Stale revalidation at safety consumption + CRC mismatch + missing pointers */
     init_valid_snapshots(&cfg, 1000UL, &cv, &tm, &pk);
-    TEST_ASSERT_EQUAL_INT(KR_OK, kr_soa_evaluate(1000UL + cfg.safety.cell_v_freshness_ms + 1UL,
+    TEST_ASSERT_EQUAL_INT(KR_OK, kr_soa_evaluate(UINT32_C(1000) + cfg.safety.cell_v_freshness_ms + UINT32_C(1),
                                                  &cfg, &cv, &tm, &pk, false, &soa));
     TEST_ASSERT_EQUAL_INT(KR_SOA_STALE_MEAS, soa.cell_freshness);
     TEST_ASSERT_TRUE(soa.cell_v_stale_or_invalid);
@@ -252,7 +252,7 @@ void test_soa_multi_channel_disch_ut_ot_crc_and_hv_oor(void) {
     cv.cell_mv[2] = 2400U;
     cv.cell_mv[3] = 2350U;
     tm.open_short_bitmap[0] |= 0x03UL; /* Sensor 0 and 1 open/short */
-    tm.valid_bitmap[0] &= ~(1UL << 2U); /* Invalid without open/short flag */
+    tm.valid_bitmap[0] &= ~(UINT32_C(1) << 2U); /* Invalid without open/short flag */
     tm.temp_ddegc[3] = 620; /* > 600 disch OT */
     tm.temp_ddegc[4] = 630;
     tm.temp_ddegc[5] = -250; /* < -200 disch UT */

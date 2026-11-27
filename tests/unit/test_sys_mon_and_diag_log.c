@@ -117,7 +117,7 @@ void test_diag_log_drain_overflow_freeze_frame_and_can_forward(void) {
 
     memset(&cv, 0, sizeof(cv)); memset(&tm, 0, sizeof(tm)); memset(&pk, 0, sizeof(pk));
     cv.complete = true; cv.overall_status = KR_MEAS_VALID; cv.valid_count = 130U;
-    for (k = 0U; k < 130U; k++) { cv.cell_mv[k] = 3650U; cv.valid_bitmap[k >> 5U] |= (1UL << (k & 31U)); }
+    for (k = 0U; k < 130U; k++) { cv.cell_mv[k] = 3650U; cv.valid_bitmap[k >> 5U] |= (UINT32_C(1) << (k & 31U)); }
     cv.min_cell_mv = 3650U; cv.max_cell_mv = 4350U; cv.cell_mv[5] = 4350U;
     tm.complete = true; tm.overall_status = KR_MEAS_VALID; tm.active_sensor_count = 1U; tm.valid_count = 1U;
     tm.temp_ddegc[0] = 250; tm.valid_bitmap[0] = 1UL; tm.min_temp_ddegc = 250; tm.max_temp_ddegc = 250;
@@ -129,11 +129,11 @@ void test_diag_log_drain_overflow_freeze_frame_and_can_forward(void) {
     sin.data_mgr_read_ok = true; sin.sys_mon_all_healthy = true; sin.self_test_passed = true;
     for (k = 0U; k < 40U; k++) {
         sin.can_bus_off = ((k % 2U) == 0U);
-        (void)kr_safety_eval_ext((uint32_t)(k * 20UL), &sin, &saf_snap);
+        (void)kr_safety_eval_ext((uint32_t)(k * UINT32_C(20)), &sin, &saf_snap);
     }
 
     for (k = 0U; k < 8U; k++) {
-        TEST_ASSERT_EQUAL_INT(KR_OK, kr_diag_log_step((uint32_t)(1000UL + k * 200UL), true, &ds));
+        TEST_ASSERT_EQUAL_INT(KR_OK, kr_diag_log_step((uint32_t)(UINT32_C(1000) + k * UINT32_C(200)), true, &ds));
     }
     TEST_ASSERT_TRUE(ds.drained_count > 0UL);
     TEST_ASSERT_TRUE(ds.can_forwarded_count >= 1UL);
@@ -148,13 +148,13 @@ void test_diag_log_drain_overflow_freeze_frame_and_can_forward(void) {
     for (k = 0U; k < 50U; k++) {
         sin.can_bus_off = ((k % 2U) == 0U);
         sin.est_diverged = ((k % 3U) == 0U);
-        (void)kr_safety_eval_ext((uint32_t)(2000UL + k * 25UL), &sin, &saf_snap);
-        (void)kr_diag_log_step((uint32_t)(2000UL + k * 25UL), true, NULL);
+        (void)kr_safety_eval_ext((uint32_t)(UINT32_C(2000) + k * UINT32_C(25)), &sin, &saf_snap);
+        (void)kr_diag_log_step((uint32_t)(UINT32_C(2000) + k * UINT32_C(25)), true, NULL);
     }
     /* Trigger critical OV so first_critical is captured (lines 79-82 & 112-115) */
     for (k = 50U; k < 60U; k++) {
-        (void)kr_safety_eval_ext((uint32_t)(2000UL + k * 25UL), &sin, &saf_snap);
-        (void)kr_diag_log_step((uint32_t)(2000UL + k * 25UL), false, &ds);
+        (void)kr_safety_eval_ext((uint32_t)(UINT32_C(2000) + k * UINT32_C(25)), &sin, &saf_snap);
+        (void)kr_diag_log_step((uint32_t)(UINT32_C(2000) + k * UINT32_C(25)), false, &ds);
     }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_diag_log_get_stats(&ds));
     TEST_ASSERT_TRUE(ds.ring_overflow_count > 0UL);
@@ -301,11 +301,11 @@ void test_app_runtime_healthy_sim_steps_and_fault_transitions(void) {
         (void)kr_afe_acq_set_sim_pack_inputs(&pin);
 
         kr_app_rt_step_safety_sup(t, t, 0UL, 380U, true);
-        kr_app_rt_step_afe_acq(t, t + 1UL, 0UL, 420U, true);
-        if ((t % 20UL) == 0UL) { kr_app_rt_step_sys_mon(t, t + 2UL, 0UL, 300U, true); }
-        kr_app_rt_step_can_comm(t, t + 3UL, 0UL, 410U, true);
-        if ((t % 100UL) == 0UL) { kr_app_rt_step_app_est(t, t + 4UL, 0UL, 520U, true); }
-        if ((t % 200UL) == 0UL) { kr_app_rt_step_diag_log(t, t + 5UL, 0UL, 300U, true); }
+        kr_app_rt_step_afe_acq(t, t + UINT32_C(1), 0UL, 420U, true);
+        if ((t % 20UL) == 0UL) { kr_app_rt_step_sys_mon(t, t + UINT32_C(2), 0UL, 300U, true); }
+        kr_app_rt_step_can_comm(t, t + UINT32_C(3), 0UL, 410U, true);
+        if ((t % 100UL) == 0UL) { kr_app_rt_step_app_est(t, t + UINT32_C(4), 0UL, 520U, true); }
+        if ((t % 200UL) == 0UL) { kr_app_rt_step_diag_log(t, t + UINT32_C(5), 0UL, 300U, true); }
     }
 
     /* Advance beyond mandatory AFE/Safety periods without running them -> SysMon FAULTED lifecycle */

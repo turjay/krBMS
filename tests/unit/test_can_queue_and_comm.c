@@ -214,7 +214,7 @@ void test_can_comm_scheduling_token_bucket_busoff_and_bit_timing(void) {
 
     /* Run 25 cycles (250 ms -> completes full 44-frame cell + 7-frame temp + 6-frame bal sweeps) */
     for (k = 0U; k < 25U; k++) {
-        TEST_ASSERT_EQUAL_INT(KR_OK, kr_can_service_step((uint32_t)(k * 10UL),
+        TEST_ASSERT_EQUAL_INT(KR_OK, kr_can_service_step((uint32_t)(k * UINT32_C(10)),
                                                           &saf, NULL, &cv, &tm, &est, &bal, &diag));
     }
     TEST_ASSERT_TRUE(diag.tx_ok_count > 50UL);
@@ -235,7 +235,7 @@ void test_can_comm_scheduling_token_bucket_busoff_and_bit_timing(void) {
     g_mcan.rx_fifo_ovf = true;
     g_mcan.tx_fifo_ovf = true;
     for (k = 0U; k < 6U; k++) {
-        TEST_ASSERT_EQUAL_INT(KR_OK, kr_can_service_step((uint32_t)(1000UL + k * 600UL),
+        TEST_ASSERT_EQUAL_INT(KR_OK, kr_can_service_step((uint32_t)(UINT32_C(1000) + k * UINT32_C(600)),
                                                           &saf, NULL, &cv, &tm, &est, &bal, &diag));
     }
     TEST_ASSERT_TRUE(diag.bus_off_active);

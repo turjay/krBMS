@@ -87,16 +87,16 @@ uint16_t kr_adi_pec15(const uint8_t *data, size_t len) {
         uint8_t byte_val = data[i];
         uint8_t bit_idx;
         for (bit_idx = 0U; bit_idx < 8U; bit_idx++) {
-            uint16_t in_bit = (uint16_t)((byte_val >> (7U - bit_idx)) & 1U);
-            uint16_t msb = (uint16_t)((rem >> 14U) & 1U);
-            rem = (uint16_t)((rem << 1U) & KR_ADI_PEC15_MASK);
+            uint16_t in_bit = (uint16_t)(((unsigned int)byte_val >> (7U - bit_idx)) & 1U);
+            uint16_t msb = (uint16_t)(((unsigned int)rem >> 14U) & 1U);
+            rem = (uint16_t)(((unsigned int)rem << 1U) & KR_ADI_PEC15_MASK);
             if ((in_bit ^ msb) != 0U) {
                 rem ^= KR_ADI_PEC15_POLY;
             }
         }
     }
 
-    return (uint16_t)((rem & KR_ADI_PEC15_MASK) << 1U);
+    return (uint16_t)(((unsigned int)rem & KR_ADI_PEC15_MASK) << 1U);
 }
 
 uint16_t kr_adi_pec10(const uint8_t *data, size_t len, bool is_read, uint8_t ccnt) {
@@ -112,9 +112,9 @@ uint16_t kr_adi_pec10(const uint8_t *data, size_t len, bool is_read, uint8_t ccn
     for (i = 0U; i < len; i++) {
         uint8_t byte_val = data[i];
         for (bit_idx = 0U; bit_idx < 8U; bit_idx++) {
-            uint16_t in_bit = (uint16_t)((byte_val >> (7U - bit_idx)) & 1U);
-            uint16_t msb = (uint16_t)((rem >> 9U) & 1U);
-            rem = (uint16_t)((rem << 1U) & KR_ADI_PEC10_MASK);
+            uint16_t in_bit = (uint16_t)(((unsigned int)byte_val >> (7U - bit_idx)) & 1U);
+            uint16_t msb = (uint16_t)(((unsigned int)rem >> 9U) & 1U);
+            rem = (uint16_t)(((unsigned int)rem << 1U) & KR_ADI_PEC10_MASK);
             if ((in_bit ^ msb) != 0U) {
                 rem ^= KR_ADI_PEC10_POLY;
             }
@@ -123,15 +123,15 @@ uint16_t kr_adi_pec10(const uint8_t *data, size_t len, bool is_read, uint8_t ccn
 
     /* Final 6 bits: CCNT[5:0] on read responses, 0b000000 on write packets */
     for (bit_idx = 0U; bit_idx < 6U; bit_idx++) {
-        uint16_t in_bit = (uint16_t)((ccnt_eff >> (5U - bit_idx)) & 1U);
-        uint16_t msb = (uint16_t)((rem >> 9U) & 1U);
-        rem = (uint16_t)((rem << 1U) & KR_ADI_PEC10_MASK);
+        uint16_t in_bit = (uint16_t)(((unsigned int)ccnt_eff >> (5U - bit_idx)) & 1U);
+        uint16_t msb = (uint16_t)(((unsigned int)rem >> 9U) & 1U);
+        rem = (uint16_t)(((unsigned int)rem << 1U) & KR_ADI_PEC10_MASK);
         if ((in_bit ^ msb) != 0U) {
             rem ^= KR_ADI_PEC10_POLY;
         }
     }
 
-    return (uint16_t)(rem & KR_ADI_PEC10_MASK);
+    return (uint16_t)((unsigned int)rem & KR_ADI_PEC10_MASK);
 }
 
 kr_status_t kr_adi_encode_cmd(uint16_t cmd11, uint8_t out_frame[KR_ADI_CMD_FRAME_BYTES]) {
@@ -141,11 +141,11 @@ kr_status_t kr_adi_encode_cmd(uint16_t cmd11, uint8_t out_frame[KR_ADI_CMD_FRAME
         return KR_ERR_INVALID_ARG;
     }
 
-    out_frame[0] = (uint8_t)((cmd11 >> 8U) & 0x07U);
-    out_frame[1] = (uint8_t)(cmd11 & 0xFFU);
+    out_frame[0] = (uint8_t)(((unsigned int)cmd11 >> 8U) & 0x07U);
+    out_frame[1] = (uint8_t)((unsigned int)cmd11 & 0xFFU);
     pec = kr_adi_pec15(out_frame, 2U);
-    out_frame[2] = (uint8_t)((pec >> 8U) & 0xFFU);
-    out_frame[3] = (uint8_t)(pec & 0xFEU);
+    out_frame[2] = (uint8_t)(((unsigned int)pec >> 8U) & 0xFFU);
+    out_frame[3] = (uint8_t)((unsigned int)pec & 0xFEU);
     return KR_OK;
 }
 
@@ -182,8 +182,8 @@ kr_status_t kr_adi_encode_write_slot(const uint8_t reg_data[KR_ADI_REG_GROUP_BYT
 
     memcpy(out_slot, reg_data, KR_ADI_REG_GROUP_BYTES);
     pec = kr_adi_pec10(reg_data, KR_ADI_REG_GROUP_BYTES, false, 0U);
-    out_slot[6] = (uint8_t)((pec >> 8U) & 0x03U);
-    out_slot[7] = (uint8_t)(pec & 0xFFU);
+    out_slot[6] = (uint8_t)(((unsigned int)pec >> 8U) & 0x03U);
+    out_slot[7] = (uint8_t)((unsigned int)pec & 0xFFU);
     return KR_OK;
 }
 
@@ -198,7 +198,7 @@ kr_status_t kr_adi_decode_read_slot(const uint8_t slot[KR_ADI_DATA_SLOT_BYTES],
         return KR_ERR_INVALID_ARG;
     }
 
-    ccnt = (uint8_t)((slot[6] >> 2U) & KR_ADI_CCNT_MAX);
+    ccnt = (uint8_t)(((unsigned int)slot[6] >> 2U) & KR_ADI_CCNT_MAX);
     rx_pec = (uint16_t)(((uint16_t)(slot[6] & 0x03U) << 8U) | (uint16_t)slot[7]);
     expected_pec = kr_adi_pec10(slot, KR_ADI_REG_GROUP_BYTES, true, ccnt);
     if (expected_pec != rx_pec) {

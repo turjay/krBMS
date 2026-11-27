@@ -36,7 +36,7 @@ static void populate_healthy_dm_inputs(const kr_cfg_bundle_t *cfg,
     cv->pack_v_sum_mv = 484250UL;
     for (i = 0U; i < KR_PACK_SERIES_GROUPS; i++) {
         cv->cell_mv[i] = 3725U;
-        cv->valid_bitmap[i >> 5U] |= (1UL << (i & 31U));
+        cv->valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U));
     }
 
     memset(tm, 0, sizeof(*tm));
@@ -52,7 +52,7 @@ static void populate_healthy_dm_inputs(const kr_cfg_bundle_t *cfg,
     tm->max_temp_ddegc = 250;
     for (i = 0U; i < 20U; i++) {
         tm->temp_ddegc[i] = 250;
-        tm->valid_bitmap[i >> 5U] |= (1UL << (i & 31U));
+        tm->valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U));
     }
 
     memset(pk, 0, sizeof(*pk));
@@ -182,7 +182,7 @@ void test_est_divergence_never_impacts_mandatory_safety_ov_trip(void) {
 
     /* Boot to MONITORING */
     for (k = 0U; k < 5U; k++) {
-        uint32_t t = 10UL * (uint32_t)(k + 1U);
+        uint32_t t = UINT32_C(10) * (uint32_t)(k + 1U);
         populate_healthy_dm_inputs(&cfg, t, &cv, &tm, &pk);
         memset(&sin, 0, sizeof(sin));
         sin.cell_v = &cv; sin.temp = &tm; sin.pack = &pk;
@@ -194,10 +194,10 @@ void test_est_divergence_never_impacts_mandatory_safety_ov_trip(void) {
 
     /* Force estimator divergence (+150 V HV outlier spikes > 5-sigma) concurrent with Cell OV 4.32 V */
     for (k = 0U; k < 4U; k++) {
-        populate_healthy_dm_inputs(&cfg, 100UL + (uint32_t)k * 100UL, &cv, &tm, &pk);
-        pk.pack_v_hv_mv += 150000L;
+        populate_healthy_dm_inputs(&cfg, UINT32_C(100) + ((uint32_t)k * UINT32_C(100)), &cv, &tm, &pk);
+        pk.pack_v_hv_mv += INT32_C(150000);
         TEST_ASSERT_EQUAL_INT(KR_OK, kr_state_est_eval_snapshots(
-            100UL + (uint32_t)k * 100UL, &cv, &tm, &pk, true, &est));
+            UINT32_C(100) + ((uint32_t)k * UINT32_C(100)), &cv, &tm, &pk, true, &est));
     }
     TEST_ASSERT_EQUAL_INT(KR_EST_STATE_DIVERGED, est.est_state);
     TEST_ASSERT_TRUE(est.numerical_fault_fallback);

@@ -45,7 +45,7 @@ void test_ekf_1rc_matches_matlab_float64_and_single_golden_vectors(void) {
         float32_t dv;
 
         memset(&in, 0, sizeof(in));
-        in.now_ms = (uint32_t)k * 100UL;
+        in.now_ms = (uint32_t)k * UINT32_C(100);
         in.dt_s = 0.1f;
         in.pack_curr_a = k_gv_i_a[k];
         in.pack_v_v = k_gv_v_meas_v[k];
@@ -96,7 +96,7 @@ void test_ekf_2rc_stability_nan_outlier_divergence_and_recovery(void) {
 
     for (k = 1U; k <= 120U; k++) {
         memset(&in, 0, sizeof(in));
-        in.now_ms = (uint32_t)k * 100UL;
+        in.now_ms = (uint32_t)k * UINT32_C(100);
         in.dt_s = 0.1f;
         in.pack_curr_a = (k < 60U) ? 40.0f : -20.0f;
         /* True cell at ~70% (~492 V) */
@@ -111,7 +111,7 @@ void test_ekf_2rc_stability_nan_outlier_divergence_and_recovery(void) {
 
     /* 3 consecutive +80 V outlier spikes trigger divergence cleanly & fallback */
     for (k = 121U; k <= 123U; k++) {
-        in.now_ms = (uint32_t)k * 100UL;
+        in.now_ms = (uint32_t)k * UINT32_C(100);
         in.pack_v_v += 80.0f;
         TEST_ASSERT_EQUAL_INT(KR_OK, kr_state_est_step(&in, &out));
         in.pack_v_v -= 80.0f;
@@ -158,7 +158,7 @@ void test_soh_qualification_gates_capacity_degradation_and_resistance_growth(voi
     for (k = 1U; k <= 10U; k++) {
         float32_t s = 0.80f - (0.03f * (float32_t)k);
         TEST_ASSERT_EQUAL_INT(KR_OK, kr_soh_update(
-            &soh, 100UL + (uint32_t)k * 100UL, 20.0f, 0.4032f, 480.0f, 25.0f, s, true, false));
+            &soh, UINT32_C(100) + (uint32_t)k * UINT32_C(100), 20.0f, 0.4032f, 480.0f, 25.0f, s, true, false));
     }
     TEST_ASSERT_TRUE(soh.cap_valid);
     TEST_ASSERT_FLOAT_WITHIN(2.0f, 80.0f, soh.soh_cap_pct);
@@ -308,7 +308,7 @@ void test_ekf_coulomb_mode_guards_and_soh_median_branches(void) {
         float32_t i_now = ((k % 2U) == 0U) ? 50.0f : 10.0f;
         float32_t r_step = 0.250f + (float32_t)(k % 4U) * 0.030f; /* Lower than 390 mOhm ref on initial steps -> >100% clamp */
         float32_t v_now = 500.0f - (i_now * r_step);
-        TEST_ASSERT_EQUAL_INT(KR_OK, kr_soh_update(&soh, 500UL + ((uint32_t)k * 100UL),
+        TEST_ASSERT_EQUAL_INT(KR_OK, kr_soh_update(&soh, UINT32_C(500) + ((uint32_t)k * UINT32_C(100)),
                                                    i_now, 0.0f, v_now, 25.0f, 0.50f, true, false));
     }
     TEST_ASSERT_TRUE(soh.res_valid);

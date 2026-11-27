@@ -51,8 +51,8 @@ uint16_t kr_6830b_cmd_adsv(bool cont, bool dcp, uint8_t ow) {
 }
 
 uint16_t kr_6830b_cmd_adax(bool ow, bool pup, uint8_t ch) {
-    uint16_t ch4 = (uint16_t)((ch & 0x10U) << 2U);
-    uint16_t ch30 = (uint16_t)(ch & 0x0FU);
+    uint16_t ch4 = (uint16_t)(((unsigned int)ch & 0x10U) << 2U);
+    uint16_t ch30 = (uint16_t)((unsigned int)ch & 0x0FU);
     return (uint16_t)(0x0410U |
                       (ow ? 0x0100U : 0U) |
                       (pup ? 0x0080U : 0U) |
@@ -89,10 +89,10 @@ kr_status_t kr_6830b_raw_to_cell_uv(int16_t raw, int32_t *uv_out) {
         return KR_ERR_INVALID_ARG;
     }
     if (raw == KR_6830B_RAW_INVALID_SENTINEL) {
-        *uv_out = 0L;
+        *uv_out = INT32_C(0);
         return KR_ERR_INVALID_DATA;
     }
-    *uv_out = ((int32_t)raw * 150L) + 1500000L;
+    *uv_out = ((int32_t)raw * INT32_C(150)) + INT32_C(1500000);
     return KR_OK;
 }
 
@@ -102,10 +102,10 @@ kr_status_t kr_6830b_raw_to_aux_uv(int16_t raw, bool reject_por_7fff, int32_t *u
     }
     if ((raw == KR_6830B_RAW_INVALID_SENTINEL) ||
         (reject_por_7fff && (raw == KR_6830B_RAW_POR_SENTINEL))) {
-        *uv_out = 0L;
+        *uv_out = INT32_C(0);
         return KR_ERR_INVALID_DATA;
     }
-    *uv_out = ((int32_t)raw * 150L) + 1500000L;
+    *uv_out = ((int32_t)raw * INT32_C(150)) + INT32_C(1500000);
     return KR_OK;
 }
 
@@ -114,10 +114,10 @@ kr_status_t kr_6830b_raw_to_vpv_uv(int16_t raw, int32_t *uv_out) {
         return KR_ERR_INVALID_ARG;
     }
     if (raw == KR_6830B_RAW_INVALID_SENTINEL) {
-        *uv_out = 0L;
+        *uv_out = INT32_C(0);
         return KR_ERR_INVALID_DATA;
     }
-    *uv_out = ((int32_t)raw * 3750L) + 37500000L;
+    *uv_out = ((int32_t)raw * INT32_C(3750)) + INT32_C(37500000);
     return KR_OK;
 }
 
@@ -126,10 +126,10 @@ kr_status_t kr_6830b_raw_to_itmp_cdegc(int16_t raw, int32_t *cdegc_out) {
         return KR_ERR_INVALID_ARG;
     }
     if ((raw == KR_6830B_RAW_INVALID_SENTINEL) || (raw == KR_6830B_RAW_POR_SENTINEL)) {
-        *cdegc_out = 0L;
+        *cdegc_out = INT32_C(0);
         return KR_ERR_INVALID_DATA;
     }
-    *cdegc_out = ((int32_t)raw * 2L) - 7300L;
+    *cdegc_out = ((int32_t)raw * INT32_C(2)) - INT32_C(7300);
     return KR_OK;
 }
 
@@ -139,14 +139,14 @@ kr_status_t kr_6830b_encode_cfga(const kr_6830b_cfga_t *cfg,
         return KR_ERR_INVALID_ARG;
     }
 
-    out_bytes[0] = (uint8_t)((cfg->refon ? 0x80U : 0U) | (cfg->cth & 0x07U));
+    out_bytes[0] = (uint8_t)((cfg->refon ? 0x80U : 0U) | ((unsigned int)cfg->cth & 0x07U));
     out_bytes[1] = cfg->flag_d;
     out_bytes[2] = (uint8_t)((cfg->soakon ? 0x80U : 0U) |
                              (cfg->owrng ? 0x40U : 0U) |
-                             ((uint8_t)(cfg->owa & 0x07U) << 3U));
-    out_bytes[3] = (uint8_t)(cfg->gpo_mask & 0xFFU);
-    out_bytes[4] = (uint8_t)((cfg->gpo_mask >> 8U) & 0x03U);
-    out_bytes[5] = (uint8_t)(cfg->fc & 0x07U);
+                             (((unsigned int)cfg->owa & 0x07U) << 3U));
+    out_bytes[3] = (uint8_t)((unsigned int)cfg->gpo_mask & 0xFFU);
+    out_bytes[4] = (uint8_t)(((unsigned int)cfg->gpo_mask >> 8U) & 0x03U);
+    out_bytes[5] = (uint8_t)((unsigned int)cfg->fc & 0x07U);
     return KR_OK;
 }
 
@@ -162,7 +162,7 @@ kr_status_t kr_6830b_decode_cfga(const uint8_t bytes[KR_ADI_REG_GROUP_BYTES],
     cfg_out->flag_d = bytes[1];
     cfg_out->soakon = ((bytes[2] & 0x80U) != 0U);
     cfg_out->owrng = ((bytes[2] & 0x40U) != 0U);
-    cfg_out->owa = (uint8_t)((bytes[2] >> 3U) & 0x07U);
+    cfg_out->owa = (uint8_t)(((unsigned int)bytes[2] >> 3U) & 0x07U);
     cfg_out->gpo_mask = (uint16_t)(((uint16_t)(bytes[4] & 0x03U) << 8U) | (uint16_t)bytes[3]);
     cfg_out->snap_st = ((bytes[5] & 0x20U) != 0U);
     cfg_out->mute_st = ((bytes[5] & 0x10U) != 0U);
@@ -181,12 +181,12 @@ kr_status_t kr_6830b_encode_cfgb(const kr_6830b_cfgb_t *cfg,
         return KR_ERR_NOT_AUTHORIZED;
     }
 
-    out_bytes[0] = (uint8_t)(cfg->vuv_raw & 0xFFU);
-    out_bytes[1] = (uint8_t)(((cfg->vov_raw & 0x0FU) << 4U) | ((cfg->vuv_raw >> 8U) & 0x0FU));
-    out_bytes[2] = (uint8_t)((cfg->vov_raw >> 4U) & 0xFFU);
+    out_bytes[0] = (uint8_t)((unsigned int)cfg->vuv_raw & 0xFFU);
+    out_bytes[1] = (uint8_t)((((unsigned int)cfg->vov_raw & 0x0FU) << 4U) | (((unsigned int)cfg->vuv_raw >> 8U) & 0x0FU));
+    out_bytes[2] = (uint8_t)(((unsigned int)cfg->vov_raw >> 4U) & 0xFFU);
     out_bytes[3] = (uint8_t)((cfg->dtmen ? 0x80U : 0U) |
                              (cfg->dtrng ? 0x40U : 0U) |
-                             (cfg->dcto & 0x3FU));
+                             ((unsigned int)cfg->dcto & 0x3FU));
     out_bytes[4] = 0U;
     out_bytes[5] = 0U;
     return KR_OK;
@@ -198,14 +198,14 @@ kr_status_t kr_6830b_encode_cfgb_host_emu(const kr_6830b_cfgb_t *cfg,
     if ((cfg == NULL) || (out_bytes == NULL)) {
         return KR_ERR_INVALID_ARG;
     }
-    out_bytes[0] = (uint8_t)(cfg->vuv_raw & 0xFFU);
-    out_bytes[1] = (uint8_t)(((cfg->vov_raw & 0x0FU) << 4U) | ((cfg->vuv_raw >> 8U) & 0x0FU));
-    out_bytes[2] = (uint8_t)((cfg->vov_raw >> 4U) & 0xFFU);
+    out_bytes[0] = (uint8_t)((unsigned int)cfg->vuv_raw & 0xFFU);
+    out_bytes[1] = (uint8_t)((((unsigned int)cfg->vov_raw & 0x0FU) << 4U) | (((unsigned int)cfg->vuv_raw >> 8U) & 0x0FU));
+    out_bytes[2] = (uint8_t)(((unsigned int)cfg->vov_raw >> 4U) & 0xFFU);
     out_bytes[3] = (uint8_t)((cfg->dtmen ? 0x80U : 0U) |
                              (cfg->dtrng ? 0x40U : 0U) |
-                             (cfg->dcto & 0x3FU));
-    out_bytes[4] = (uint8_t)(cfg->dcc_mask & 0xFFU);
-    out_bytes[5] = (uint8_t)((cfg->dcc_mask >> 8U) & 0xFFU);
+                             ((unsigned int)cfg->dcto & 0x3FU));
+    out_bytes[4] = (uint8_t)((unsigned int)cfg->dcc_mask & 0xFFU);
+    out_bytes[5] = (uint8_t)(((unsigned int)cfg->dcc_mask >> 8U) & 0xFFU);
     return KR_OK;
 }
 #endif
@@ -218,7 +218,7 @@ kr_status_t kr_6830b_decode_cfgb(const uint8_t bytes[KR_ADI_REG_GROUP_BYTES],
 
     memset(cfg_out, 0, sizeof(*cfg_out));
     cfg_out->vuv_raw = (uint16_t)(((uint16_t)(bytes[1] & 0x0FU) << 8U) | (uint16_t)bytes[0]);
-    cfg_out->vov_raw = (uint16_t)(((uint16_t)bytes[2] << 4U) | (uint16_t)((bytes[1] >> 4U) & 0x0FU));
+    cfg_out->vov_raw = (uint16_t)(((uint16_t)bytes[2] << 4U) | (uint16_t)(((unsigned int)bytes[1] >> 4U) & 0x0FU));
     cfg_out->dtmen = ((bytes[3] & 0x80U) != 0U);
     cfg_out->dtrng = ((bytes[3] & 0x40U) != 0U);
     cfg_out->dcto = (uint8_t)(bytes[3] & 0x3FU);
@@ -284,7 +284,7 @@ kr_status_t kr_6830b_decode_statc(const uint8_t bytes[KR_ADI_REG_GROUP_BYTES],
     memset(statc_out, 0, sizeof(*statc_out));
     statc_out->cs_flt_mask = (uint16_t)(((uint16_t)bytes[1] << 8U) | (uint16_t)bytes[0]);
     statc_out->ct_ticks = (uint16_t)(((uint16_t)(bytes[2] & 0x1FU) << 6U) |
-                                     (uint16_t)((bytes[3] >> 2U) & 0x3FU));
+                                     (uint16_t)(((unsigned int)bytes[3] >> 2U) & 0x3FU));
     statc_out->cts = (uint8_t)(bytes[3] & 0x03U);
     statc_out->va_ov = ((bytes[4] & 0x80U) != 0U);
     statc_out->va_uv = ((bytes[4] & 0x40U) != 0U);
@@ -314,7 +314,7 @@ kr_status_t kr_6830b_decode_sid(const uint8_t bytes[KR_ADI_REG_GROUP_BYTES],
         return KR_ERR_INVALID_ARG;
     }
 
-    code = (uint8_t)((bytes[1] >> 1U) & 0x3FU);
+    code = (uint8_t)(((unsigned int)bytes[1] >> 1U) & 0x3FU);
     if (dev_id_code_out != NULL) {
         *dev_id_code_out = code;
     }
@@ -352,7 +352,7 @@ kr_status_t kr_6830b_validate_chan_map(const kr_6830b_chan_map_t *map, uint16_t 
 
     memset(seen, 0, sizeof(seen));
     for (ch = 0U; ch < KR_6830B_CELL_CHANNELS; ch++) {
-        bool active = (((map->active_mask >> ch) & 1U) != 0U);
+        bool active = ((((unsigned int)map->active_mask >> ch) & 1U) != 0U);
         int16_t sg = map->local_to_pack_sg[ch];
 
         if (active) {
@@ -392,7 +392,7 @@ kr_status_t kr_6830b_map_channels(const kr_6830b_chan_map_t *map,
     }
 
     for (ch = 0U; ch < KR_6830B_CELL_CHANNELS; ch++) {
-        if (((map->active_mask >> ch) & 1U) != 0U) {
+        if ((((unsigned int)map->active_mask >> ch) & 1U) != 0U) {
             uint16_t sg = (uint16_t)map->local_to_pack_sg[ch];
             pack_uv_out[sg] = dev_uv[ch];
             pack_status_out[sg] = dev_status[ch];

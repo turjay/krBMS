@@ -38,7 +38,7 @@ static bool sg_bit_get(const uint32_t *bm, uint16_t sg) {
 }
 
 static void sg_bit_set(uint32_t *bm, uint16_t sg) {
-    bm[sg >> 5U] |= (1UL << (sg & 31U));
+    bm[sg >> 5U] |= (UINT32_C(1) << (sg & 31U));
 }
 
 static bool sg_eligible_by_hw_map(const kr_hw_cfg_t *hw, uint16_t sg) {
@@ -597,7 +597,7 @@ kr_status_t kr_bal_eval(uint32_t now_ms,
     g_bal.last_req_ts_ms = now_ms;
     g_bal.last_req_expiry_ms = now_ms + (uint32_t)g_bal.cfg.req_ttl_ms;
 
-    if ((afe_fb != NULL) && (afe_fb->last_req_gen == g_bal.req_gen - 1UL) &&
+    if ((afe_fb != NULL) && (afe_fb->last_req_gen == (g_bal.req_gen - UINT32_C(1))) &&
         afe_fb->req_accepted && !afe_fb->req_rejected && !afe_fb->not_achieved &&
         (bal_out->obs_channel_count > 0U)) {
         g_bal.state = KR_BAL_STATE_SIMULATED_ACTIVE;

@@ -19,15 +19,15 @@ static uint16_t emu_compute_pec15(const uint8_t *buf, size_t nbytes) {
     for (i = 0U; i < nbytes; i++) {
         int b;
         for (b = 7; b >= 0; b--) {
-            uint16_t din = (uint16_t)((buf[i] >> (unsigned)b) & 1U);
-            uint16_t top = (uint16_t)((crc >> 14U) & 1U);
-            crc = (uint16_t)((crc << 1U) & 0x7FFFU);
+            uint16_t din = (uint16_t)(((unsigned int)buf[i] >> (unsigned)b) & 1U);
+            uint16_t top = (uint16_t)(((unsigned int)crc >> 14U) & 1U);
+            crc = (uint16_t)(((unsigned int)crc << 1U) & 0x7FFFU);
             if ((din ^ top) != 0U) {
                 crc ^= 0x4599U;
             }
         }
     }
-    return (uint16_t)(crc << 1U);
+    return (uint16_t)((unsigned int)crc << 1U);
 }
 
 static uint16_t emu_compute_pec10(const uint8_t *buf, size_t nbytes, bool has_ccnt, uint8_t ccnt6) {
@@ -36,23 +36,23 @@ static uint16_t emu_compute_pec10(const uint8_t *buf, size_t nbytes, bool has_cc
     int b;
     for (i = 0U; i < nbytes; i++) {
         for (b = 7; b >= 0; b--) {
-            uint16_t din = (uint16_t)((buf[i] >> (unsigned)b) & 1U);
-            uint16_t top = (uint16_t)((crc >> 9U) & 1U);
-            crc = (uint16_t)((crc << 1U) & 0x03FFU);
+            uint16_t din = (uint16_t)(((unsigned int)buf[i] >> (unsigned)b) & 1U);
+            uint16_t top = (uint16_t)(((unsigned int)crc >> 9U) & 1U);
+            crc = (uint16_t)(((unsigned int)crc << 1U) & 0x03FFU);
             if ((din ^ top) != 0U) {
                 crc ^= 0x008FU;
             }
         }
     }
     for (b = 5; b >= 0; b--) {
-        uint16_t din = has_ccnt ? (uint16_t)((ccnt6 >> (unsigned)b) & 1U) : 0U;
-        uint16_t top = (uint16_t)((crc >> 9U) & 1U);
-        crc = (uint16_t)((crc << 1U) & 0x03FFU);
+        uint16_t din = has_ccnt ? (uint16_t)(((unsigned int)ccnt6 >> (unsigned)b) & 1U) : 0U;
+        uint16_t top = (uint16_t)(((unsigned int)crc >> 9U) & 1U);
+        crc = (uint16_t)(((unsigned int)crc << 1U) & 0x03FFU);
         if ((din ^ top) != 0U) {
             crc ^= 0x008FU;
         }
     }
-    return (uint16_t)(crc & 0x03FFU);
+    return (uint16_t)((unsigned int)crc & 0x03FFU);
 }
 
 static void init_single_dev(kr_adi_emu_dev_t *dev, uint8_t idx, kr_adi_variant_t var) {
@@ -94,7 +94,7 @@ static void refresh_device_sleep_and_conv(kr_adi_emu_t *emu, uint32_t now_us) {
             dev->sleeping = true;
             dev->ccnt = 0U;
         }
-        if (((emu->faults.trigger_reset_mask >> d) & 1U) != 0U) {
+        if ((((unsigned int)emu->faults.trigger_reset_mask >> d) & 1U) != 0U) {
             init_single_dev(dev, d, dev->variant);
         }
         if (dev->conv_in_progress &&
@@ -121,24 +121,24 @@ static void populate_read_group(const kr_adi_emu_t *emu,
     switch (cmd11) {
     case KR_6830B_CMD_RDCFGA:
         memcpy(out_reg, dev->cfga, KR_ADI_REG_GROUP_BYTES);
-        if (((emu->faults.cfg_mismatch_mask >> d) & 1U) != 0U) {
+        if ((((unsigned int)emu->faults.cfg_mismatch_mask >> d) & 1U) != 0U) {
             out_reg[0] ^= 0x01U;
         }
         return;
     case KR_6830B_CMD_RDCFGB:
         memcpy(out_reg, dev->cfgb, KR_ADI_REG_GROUP_BYTES);
-        out_reg[4] |= (uint8_t)(emu->faults.stuck_dcc_mask[d] & 0xFFU);
-        out_reg[5] |= (uint8_t)((emu->faults.stuck_dcc_mask[d] >> 8U) & 0xFFU);
-        if (((emu->faults.cfg_mismatch_mask >> d) & 1U) != 0U) {
+        out_reg[4] |= (uint8_t)((unsigned int)emu->faults.stuck_dcc_mask[d] & 0xFFU);
+        out_reg[5] |= (uint8_t)(((unsigned int)emu->faults.stuck_dcc_mask[d] >> 8U) & 0xFFU);
+        if ((((unsigned int)emu->faults.cfg_mismatch_mask >> d) & 1U) != 0U) {
             out_reg[0] ^= 0x04U;
         }
         return;
     case KR_6830B_CMD_RDSID:
         memcpy(out_reg, dev->sid, KR_ADI_REG_GROUP_BYTES);
-        if (((emu->faults.duplicate_sid_mask >> d) & 1U) != 0U) {
+        if ((((unsigned int)emu->faults.duplicate_sid_mask >> d) & 1U) != 0U) {
             memcpy(out_reg, emu->devs[0].sid, KR_ADI_REG_GROUP_BYTES);
         }
-        if (((emu->faults.unexpected_sid_mask >> d) & 1U) != 0U) {
+        if ((((unsigned int)emu->faults.unexpected_sid_mask >> d) & 1U) != 0U) {
             out_reg[1] ^= 0x1EU;
         }
         return;
@@ -434,7 +434,7 @@ static kr_status_t emu_spi_xfer(kr_spi_bus_id_t bus, const kr_spi_xfer_t *xfer, 
                 if (rx_p10 == exp_p10) {
                     if (cmd11 == KR_6830B_CMD_WRCFGA) {
                         memcpy(emu->devs[dev_idx].cfga, slot, KR_ADI_REG_GROUP_BYTES);
-                    } else if (((emu->faults.ignore_wrcfgb_dcc_mask >> dev_idx) & 1U) != 0U) {
+                    } else if ((((unsigned int)emu->faults.ignore_wrcfgb_dcc_mask >> dev_idx) & 1U) != 0U) {
                         memcpy(emu->devs[dev_idx].cfgb, slot, 4U);
                     } else {
                         memcpy(emu->devs[dev_idx].cfgb, slot, KR_ADI_REG_GROUP_BYTES);
@@ -465,8 +465,8 @@ static kr_status_t emu_spi_xfer(kr_spi_bus_id_t bus, const kr_spi_xfer_t *xfer, 
             /* Check partial chain break or missing/truncated device reachability */
             if (((emu->faults.partial_break_after_idx >= 0) &&
                  ((int8_t)wire_idx > emu->faults.partial_break_after_idx)) ||
-                (((emu->faults.missing_dev_mask >> dev_idx) & 1U) != 0U) ||
-                (((emu->faults.truncated_slot_mask >> dev_idx) & 1U) != 0U)) {
+                ((((unsigned int)emu->faults.missing_dev_mask >> dev_idx) & 1U) != 0U) ||
+                ((((unsigned int)emu->faults.truncated_slot_mask >> dev_idx) & 1U) != 0U)) {
                 memset(slot_out, 0xFF, KR_ADI_DATA_SLOT_BYTES);
                 continue;
             }
@@ -476,18 +476,18 @@ static kr_status_t emu_spi_xfer(kr_spi_bus_id_t bus, const kr_spi_xfer_t *xfer, 
             {
                 uint8_t rep_ccnt = emu->devs[dev_idx].ccnt;
                 uint16_t p10;
-                if (((emu->faults.bad_ccnt_mask >> dev_idx) & 1U) != 0U) {
+                if ((((unsigned int)emu->faults.bad_ccnt_mask >> dev_idx) & 1U) != 0U) {
                     rep_ccnt = emu->faults.forced_ccnt;
                 }
                 p10 = emu_compute_pec10(slot_out, KR_ADI_REG_GROUP_BYTES, true, rep_ccnt);
-                if (((emu->faults.bad_resp_pec_mask >> dev_idx) & 1U) != 0U) {
+                if ((((unsigned int)emu->faults.bad_resp_pec_mask >> dev_idx) & 1U) != 0U) {
                     p10 ^= 0x001U;
                     if (!emu->faults.bad_resp_pec_persistent) {
                         emu->faults.bad_resp_pec_mask &= (uint16_t)(~(1U << dev_idx));
                     }
                 }
-                slot_out[6] = (uint8_t)(((rep_ccnt & 0x3FU) << 2U) | ((p10 >> 8U) & 0x03U));
-                slot_out[7] = (uint8_t)(p10 & 0xFFU);
+                slot_out[6] = (uint8_t)((((unsigned int)rep_ccnt & 0x3FU) << 2U) | (((unsigned int)p10 >> 8U) & 0x03U));
+                slot_out[7] = (uint8_t)((unsigned int)p10 & 0xFFU);
             }
         }
         return KR_OK;
@@ -548,7 +548,7 @@ void kr_adi_emu_set_synthetic_pack(kr_adi_emu_t *emu, int32_t base_uv, int32_t s
         uint8_t ch;
         for (ch = 0U; ch < KR_6830B_CELL_CHANNELS; ch++) {
             int32_t v_uv = base_uv + ((int32_t)idx * step_uv);
-            int32_t raw = (v_uv - 1500000L) / 150L;
+            int32_t raw = (v_uv - INT32_C(1500000)) / INT32_C(150);
             emu->devs[d].cell_raw[ch] = (int16_t)raw;
             emu->devs[d].s_cell_raw[ch] = (int16_t)raw;
             idx++;

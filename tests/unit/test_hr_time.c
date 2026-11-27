@@ -20,7 +20,7 @@ void tearDown(void) {
 void test_hr_time_rollover_and_deadlines(void) {
     uint32_t t0 = 0xFFFFFF00UL;
     uint32_t t1 = 0x00000100UL;
-    uint32_t deadline = (uint32_t)(t0 + 600UL);
+    uint32_t deadline = (uint32_t)(t0 + UINT32_C(600));
 
     TEST_ASSERT_EQUAL_UINT32(512UL, kr_hr_time_elapsed_us(t1, t0));
     TEST_ASSERT_FALSE(kr_hr_time_is_deadline_reached_us(t1, deadline));
@@ -30,7 +30,7 @@ void test_hr_time_rollover_and_deadlines(void) {
     TEST_ASSERT_EQUAL_UINT32(0UL, kr_hr_time_remaining_us(deadline, deadline));
     TEST_ASSERT_TRUE(kr_hr_time_is_fresh_us(t1, t0, 512UL));
     TEST_ASSERT_FALSE(kr_hr_time_is_fresh_us(t1, t0, 511UL));
-    TEST_ASSERT_FALSE(kr_hr_time_is_fresh_us(t1, t0, KR_HR_TIME_MAX_INTERVAL_US + 1UL));
+    TEST_ASSERT_FALSE(kr_hr_time_is_fresh_us(t1, t0, KR_HR_TIME_MAX_INTERVAL_US + UINT32_C(1)));
 }
 
 void test_hr_time_interval_clock_and_conversions(void) {
@@ -40,7 +40,7 @@ void test_hr_time_interval_clock_and_conversions(void) {
 
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_ARG, kr_hr_time_validate_interval_us(0UL));
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_ARG,
-                          kr_hr_time_validate_interval_us(KR_HR_TIME_MAX_INTERVAL_US + 1UL));
+                          kr_hr_time_validate_interval_us(KR_HR_TIME_MAX_INTERVAL_US + UINT32_C(1)));
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_hr_time_validate_interval_us(KR_HR_TIME_MAX_INTERVAL_US));
 
     /* 16 MHz HSI reference -> PSC=15; 170 MHz -> PSC=169 */
@@ -96,7 +96,7 @@ void test_hr_time_platform_mock_and_unavailable_gates(void) {
     /* Delay > 10000 us ceiling or 0 rejected */
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_ARG, kr_platform_hr_delay_us(0UL));
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_ARG,
-                          kr_platform_hr_delay_us(KR_HR_TIME_MAX_BUSY_DELAY_US + 1UL));
+                          kr_platform_hr_delay_us(KR_HR_TIME_MAX_BUSY_DELAY_US + UINT32_C(1)));
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_ARG, kr_platform_hr_time_get_us(NULL));
 
     /* Unavailable HR timer must return NOT_SUPPORTED cleanly (never synthesize from 1 ms tick) */

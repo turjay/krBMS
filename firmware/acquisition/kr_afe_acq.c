@@ -393,7 +393,7 @@ static void assemble_pack_snapshot(uint32_t now_ms, kr_comm_status_t comm_st) {
         g_acq.snap_pack.curr_status = c_sample.status;
         g_acq.snap_pack.curr_acq_timestamp_ms = now_ms;
 
-        (void)kr_sensor_convert_pack_v(&g_acq.cfg.calib, (int32_t)raw2950.vb1_raw / 10L,
+        (void)kr_sensor_convert_pack_v(&g_acq.cfg.calib, (int32_t)raw2950.vb1_raw / INT32_C(10),
                                        now_ms, &v_sample);
         g_acq.snap_pack.pack_v_hv_mv = v_sample.pack_mv;
         g_acq.snap_pack.pack_v_hv_status = v_sample.status;
@@ -891,10 +891,10 @@ static void map_dev_dcc_to_sg_mask(const kr_adi_chain_cfg_t *ccfg,
         uint8_t ch;
         const kr_adi_chain_dev_cfg_t *dc = &ccfg->devices[d];
         for (ch = 0U; ch < KR_6830B_CELL_CHANNELS; ch++) {
-            if (((dev_dcc[d] >> ch) & 1U) != 0U) {
+            if ((((unsigned int)dev_dcc[d] >> ch) & 1U) != 0U) {
                 int16_t sg = dc->cell_map.local_to_pack_sg[ch];
                 if ((sg >= 0) && (sg < (int16_t)KR_PACK_SERIES_GROUPS)) {
-                    sg_mask_out[(uint16_t)sg >> 5U] |= (1UL << ((uint16_t)sg & 31U));
+                    sg_mask_out[(uint16_t)sg >> 5U] |= (UINT32_C(1) << ((uint16_t)sg & 31U));
                 }
             }
         }

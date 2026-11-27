@@ -140,7 +140,7 @@ void test_fault_event_ring_overflow_and_first_critical_freeze_frame(void) {
     /* Fill 32 slots starting with critical event on k=3 */
     for (k = 0U; k < KR_FAULT_EVENT_RING_CAP; k++) {
         memset(&evt, 0, sizeof(evt));
-        evt.timestamp_ms = 100UL + (uint32_t)k;
+        evt.timestamp_ms = UINT32_C(100) + (uint32_t)k;
         evt.fault_id = (k == 3U) ? KR_FLT_CELL_OV : KR_FLT_CAN_BUS_OFF;
         evt.event_type = (k == 3U) ? KR_FLT_EVT_LATCH : KR_FLT_EVT_ACTIVATE;
         evt.channel_or_dev = k;
@@ -165,7 +165,7 @@ void test_fault_event_ring_overflow_and_first_critical_freeze_frame(void) {
     /* Exhaustive catalog audit of KR_FLT_NON_CRITICAL_WARN_MASK_LO */
     for (k = 1U; k < (uint16_t)KR_FLT_COUNT; k++) {
         const kr_fault_meta_t *meta = kr_fault_get_meta((kr_fault_id_t)k);
-        bool in_noncrit = ((KR_FLT_NON_CRITICAL_WARN_MASK_LO & (1UL << k)) != 0UL);
+        bool in_noncrit = ((KR_FLT_NON_CRITICAL_WARN_MASK_LO & (UINT32_C(1) << k)) != 0UL);
         if (meta->mandatory_latch || (meta->severity == KR_SEV_CRITICAL_LATCHED)) {
             TEST_ASSERT_FALSE(in_noncrit);
         } else if (k != (uint16_t)KR_FLT_NONE) {

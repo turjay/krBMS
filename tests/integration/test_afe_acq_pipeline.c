@@ -315,7 +315,7 @@ void test_acq_remaining_branches_and_diag_coverage(void) {
 
     /* Run cycles 0..5 with DM uninit -> covers cycle_count % 10 == 5 OW pass + publish_if_dm_ready(!dm_init) */
     for (step = 0UL; step <= 5UL; step++) {
-        (void)kr_afe_acq_run_cycle((uint32_t)(100UL + (step * 10UL)), NULL, NULL, NULL, &diag);
+        (void)kr_afe_acq_run_cycle((uint32_t)(UINT32_C(100) + (step * UINT32_C(10))), NULL, NULL, NULL, &diag);
     }
 
     /* Now init Data Manager and exercise TEMP & PACK publish timeouts */

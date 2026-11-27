@@ -157,7 +157,7 @@ void test_6830b_open_wire_and_non_contiguous_asymmetric_mapping(void) {
     memset(&map, 0, sizeof(map));
     for (ch = 0U; ch < KR_6830B_CELL_CHANNELS; ch++) {
         map.local_to_pack_sg[ch] = -1;
-        dev_uv[ch] = 3600000L + ((int32_t)ch * 1000L);
+        dev_uv[ch] = INT32_C(3600000) + ((int32_t)ch * INT32_C(1000));
         dev_st[ch] = KR_MEAS_VALID;
     }
     map.active_mask = (uint16_t)((1U << 0U) | (1U << 6U) | (1U << 15U));

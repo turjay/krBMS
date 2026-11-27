@@ -54,7 +54,7 @@ kr_status_t kr_curr_accum_update(kr_curr_accum_t *acc,
         acc->has_prev_valid = true;
         acc->last_valid_ms = sample_ms;
         acc->last_curr_ma = curr_ma;
-        acc->sample_seq = (acc->sample_seq == UINT32_MAX) ? 1UL : (acc->sample_seq + 1UL);
+        acc->sample_seq = (acc->sample_seq == UINT32_MAX) ? UINT32_C(1) : (acc->sample_seq + UINT32_C(1));
         return KR_OK;
     }
 
@@ -64,7 +64,7 @@ kr_status_t kr_curr_accum_update(kr_curr_accum_t *acc,
         return KR_OK;
     }
 
-    acc->sample_seq = (acc->sample_seq == UINT32_MAX) ? 1UL : (acc->sample_seq + 1UL);
+    acc->sample_seq = (acc->sample_seq == UINT32_MAX) ? UINT32_C(1) : (acc->sample_seq + UINT32_C(1));
 
     if (dt_ms > KR_CURR_INTEG_MAX_GAP_MS) {
         /* Excessive sample gap: re-anchor without interpolating across blind outage */

@@ -536,10 +536,10 @@ kr_status_t kr_platform_can_calc_timing(uint32_t ker_clk_hz,
             if ((presc >= 1UL) && (presc <= 512UL)) {
                 /* Target ~87.5% (or nearest <= 87.5% and >= 75%) sample point */
                 uint32_t seg2 = (tq >= 16U) ? (tq / 8U) : 2U;
-                uint32_t seg1 = tq - 1UL - seg2;
-                if (seg2 < 2UL) { seg2 = 2UL; seg1 = tq - 1UL - seg2; }
-                if ((seg1 >= 2UL) && (seg1 <= 256UL) && (seg2 <= 128UL)) {
-                    uint16_t sp = (uint16_t)(((1UL + seg1) * 1000UL) / tq);
+                uint32_t seg1 = tq - UINT32_C(1) - seg2;
+                if (seg2 < UINT32_C(2)) { seg2 = UINT32_C(2); seg1 = tq - UINT32_C(1) - seg2; }
+                if ((seg1 >= UINT32_C(2)) && (seg1 <= UINT32_C(256)) && (seg2 <= UINT32_C(128))) {
+                    uint16_t sp = (uint16_t)(((UINT32_C(1) + seg1) * UINT32_C(1000)) / tq);
                     if ((sp >= 750U) && (sp <= 900U)) {
                         timing_out->ker_clk_hz = ker_clk_hz;
                         timing_out->bitrate_bps = bitrate_bps;

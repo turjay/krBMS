@@ -182,7 +182,7 @@ void test_isospi_error_paths_and_defensive_branches(void) {
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_isospi_notify_late_completion(&ctx));
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_ARG,
                           kr_isospi_transceive(&ctx, 2U, KR_ISOSPI_DIR_PORT_A, tx, rx, 4U,
-                                               KR_HR_TIME_MAX_INTERVAL_US + 1UL));
+                                               KR_HR_TIME_MAX_INTERVAL_US + UINT32_C(1)));
 
     /* DMA HW fault on transceive & wake + BUSY guard checks */
     g_emu.faults.force_dma_error = true;
@@ -234,7 +234,7 @@ void test_isospi_error_paths_and_defensive_branches(void) {
                           kr_isospi_record_dir_fault(NULL, KR_ISOSPI_DIR_PORT_A));
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_ARG, kr_isospi_notify_late_completion_id(NULL, 1UL));
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_DATA,
-                          kr_isospi_notify_late_completion_id(&ctx, ctx.active_xfer_id + 1UL));
+                          kr_isospi_notify_late_completion_id(&ctx, ctx.active_xfer_id + UINT32_C(1)));
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_DATA, kr_isospi_notify_late_completion_id(&ctx, 0UL));
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_isospi_notify_late_completion_id(&ctx, ctx.active_xfer_id));
 

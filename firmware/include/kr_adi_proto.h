@@ -121,8 +121,8 @@ static inline int16_t kr_adi_unpack_i16_le(const uint8_t *bytes) {
 
 /** @brief Encode unsigned 16-bit integer into explicit little-endian wire bytes. */
 static inline void kr_adi_pack_u16_le(uint16_t val, uint8_t *bytes_out) {
-    bytes_out[0] = (uint8_t)(val & 0xFFU);
-    bytes_out[1] = (uint8_t)((val >> 8U) & 0xFFU);
+    bytes_out[0] = (uint8_t)((unsigned int)val & 0xFFU);
+    bytes_out[1] = (uint8_t)(((unsigned int)val >> 8U) & 0xFFU);
 }
 
 #ifdef __cplusplus

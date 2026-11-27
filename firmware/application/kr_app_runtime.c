@@ -73,7 +73,7 @@ static struct {
 } g_rt;
 
 static uint32_t next_tok_gen(kr_task_id_t tid) {
-    g_rt.tok_gen[tid] = (g_rt.tok_gen[tid] == UINT32_MAX) ? 1UL : (g_rt.tok_gen[tid] + 1UL);
+    g_rt.tok_gen[tid] = (g_rt.tok_gen[tid] == UINT32_MAX) ? UINT32_C(1) : (g_rt.tok_gen[tid] + UINT32_C(1));
     return g_rt.tok_gen[tid];
 }
 

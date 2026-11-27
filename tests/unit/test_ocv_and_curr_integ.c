@@ -142,9 +142,9 @@ void test_coulomb_counting_sign_efficiency_and_multirate_trapezoidal_rollover(vo
     TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, dq_ah);
 
     /* Invalid sample and excessive gap (> 250 ms) increment gap_count without integrating */
-    TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_accum_update(&acc, t + 10UL, 0L, KR_MEAS_INVALID));
-    TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_accum_update(&acc, t + 20UL, 40000L, KR_MEAS_VALID));
-    TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_accum_update(&acc, t + 500UL, 40000L, KR_MEAS_VALID));
+    TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_accum_update(&acc, t + UINT32_C(10), 0L, KR_MEAS_INVALID));
+    TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_accum_update(&acc, t + UINT32_C(20), 40000L, KR_MEAS_VALID));
+    TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_accum_update(&acc, t + UINT32_C(500), 40000L, KR_MEAS_VALID));
     TEST_ASSERT_TRUE(acc.gap_count >= 2UL);
 }
 
@@ -223,7 +223,7 @@ void test_curr_integ_and_ocv_defensive_branches(void) {
     /* Wrap-safe valid_accum_ms rollover across UINT32_MAX */
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_accum_init(&acc));
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_consumer_init(&cons));
-    acc.valid_accum_ms = UINT32_MAX - 15UL;
+    acc.valid_accum_ms = UINT32_MAX - UINT32_C(15);
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_accum_update(&acc, 10UL, 10000L, KR_MEAS_VALID));
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_consumer_read_delta_ext(
         &cons, acc.sample_seq, acc.cum_charge_ma_ms, acc.cum_abs_charge_ma_ms,
@@ -245,7 +245,7 @@ void test_curr_integ_and_ocv_defensive_branches(void) {
     }
 
     /* Sample_seq UINT32_MAX rollover & consumer reset consistency */
-    acc.sample_seq = UINT32_MAX - 1UL;
+    acc.sample_seq = UINT32_MAX - UINT32_C(1);
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_accum_update(&acc, 45UL, 10000L, KR_MEAS_VALID));
     TEST_ASSERT_EQUAL_UINT32(UINT32_MAX, acc.sample_seq);
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_curr_accum_update(&acc, 55UL, 10000L, KR_MEAS_VALID));

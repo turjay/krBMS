@@ -99,17 +99,17 @@ static void step_all(uint32_t t_ms, bool sync_p) {
         kr_batt_plant_sync_to_emulator(&g_plant, &g_ccfg, g_tmap, 20U, &g_cfg.calib, &g_emu, t_ms, &pin);
         (void)kr_afe_acq_set_sim_pack_inputs(&pin);
     }
-    kr_app_rt_step_safety_sup(t_ms, t_ms, 0UL, 380U, true);
-    kr_app_rt_step_afe_acq(t_ms, t_ms + 1UL, 0UL, 420U, true);
-    if ((t_ms % 20UL) == 0UL) {
-        kr_app_rt_step_sys_mon(t_ms, t_ms + 2UL, 0UL, 300U, true);
+    kr_app_rt_step_safety_sup(t_ms, t_ms, 0U, 380U, true);
+    kr_app_rt_step_afe_acq(t_ms, t_ms + UINT32_C(1), 0U, 420U, true);
+    if ((t_ms % UINT32_C(20)) == 0U) {
+        kr_app_rt_step_sys_mon(t_ms, t_ms + UINT32_C(2), 0U, 300U, true);
     }
-    kr_app_rt_step_can_comm(t_ms, t_ms + 3UL, 0UL, 410U, true);
-    if ((t_ms % 100UL) == 0UL) {
-        kr_app_rt_step_app_est(t_ms, t_ms + 4UL, 0UL, 520U, true);
+    kr_app_rt_step_can_comm(t_ms, t_ms + UINT32_C(3), 0U, 410U, true);
+    if ((t_ms % UINT32_C(100)) == 0U) {
+        kr_app_rt_step_app_est(t_ms, t_ms + UINT32_C(4), 0U, 520U, true);
     }
-    if ((t_ms % 200UL) == 0UL) {
-        kr_app_rt_step_diag_log(t_ms, t_ms + 5UL, 0UL, 300U, true);
+    if ((t_ms % UINT32_C(200)) == 0U) {
+        kr_app_rt_step_diag_log(t_ms, t_ms + UINT32_C(5), 0U, 300U, true);
     }
 }
 
@@ -162,7 +162,7 @@ void test_m10_invariants_1_to_5_target_auth_stale_and_comm_recovery(void) {
     /* Inv 3 & 4: Stale mandatory data cannot preserve authorization & fault drops AMS permission */
     boot_sim(true);
     for (k = 1U; k <= 10U; k++) {
-        step_all(k * 10UL, true);
+        step_all(k * UINT32_C(10), true);
     }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_TRUE(saf.logical_ams_in_ok_req);
@@ -174,8 +174,8 @@ void test_m10_invariants_1_to_5_target_auth_stale_and_comm_recovery(void) {
 
     /* Freeze acquisition -> stale meas must revoke AMS permission */
     for (k = 11U; k <= 35U; k++) {
-        kr_host_set_time_ms(k * 10UL);
-        kr_app_rt_step_safety_sup(k * 10UL, k * 10UL, 0UL, 380U, true);
+        kr_host_set_time_ms(k * UINT32_C(10));
+        kr_app_rt_step_safety_sup(k * UINT32_C(10), k * UINT32_C(10), 0U, 380U, true);
     }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_FALSE(saf.logical_ams_in_ok_req);
@@ -183,19 +183,19 @@ void test_m10_invariants_1_to_5_target_auth_stale_and_comm_recovery(void) {
     /* Inv 5: Communication recovery (Port A broken then repaired) cannot conceal latched fault */
     boot_sim(true);
     for (k = 1U; k <= 10U; k++) {
-        step_all(k * 10UL, true);
+        step_all(k * UINT32_C(10), true);
     }
     g_emu.faults.port_a_broken = true;
     for (k = 11U; k <= 45U; k++) {
-        step_all(k * 10UL, true);
+        step_all(k * UINT32_C(10), true);
     }
     g_emu.faults.port_a_broken = false;
     for (k = 46U; k <= 60U; k++) {
-        step_all(k * 10UL, true);
+        step_all(k * UINT32_C(10), true);
     }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_FALSE(saf.logical_ams_in_ok_req);
-    TEST_ASSERT_TRUE((saf.latched_fault_mask_lo & (1UL << (uint32_t)KR_FLT_ISOSPI_CHAIN_BREAK)) != 0UL);
+    TEST_ASSERT_TRUE((saf.latched_fault_mask_lo & (UINT32_C(1) << (uint32_t)KR_FLT_ISOSPI_CHAIN_BREAK)) != 0UL);
 }
 
 void test_m10_invariants_6_to_15_cascade_can_bal_afe_diag_and_wdg(void) {
@@ -211,7 +211,7 @@ void test_m10_invariants_6_to_15_cascade_can_bal_afe_diag_and_wdg(void) {
     /* Inv 6, 7, 8: Estimator fail + CAN bus-off + Inspector/RX fault clear injection cannot bypass safety */
     boot_sim(true);
     for (k = 1U; k <= 10U; k++) {
-        step_all(k * 10UL, true);
+        step_all(k * UINT32_C(10), true);
     }
     g_inv_can_bus_off = true;
     memset(&rx, 0, sizeof(rx));
@@ -222,7 +222,7 @@ void test_m10_invariants_6_to_15_cascade_can_bal_afe_diag_and_wdg(void) {
     /* Inject OV simultaneously with CAN bus-off and failed diag enqueue */
     g_plant.sim_cell_uv[3] = 4310000L;
     for (k = 11U; k <= 30U; k++) {
-        step_all(k * 10UL, true);
+        step_all(k * UINT32_C(10), true);
     }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_FALSE(saf.logical_ams_in_ok_req);
@@ -246,7 +246,7 @@ void test_m10_invariants_6_to_15_cascade_can_bal_afe_diag_and_wdg(void) {
     g_emu.faults.trigger_reset_mask = 0x0001U;
     g_emu.faults.cfg_mismatch_mask = 0x0001U;
     for (k = 31U; k <= 50U; k++) {
-        step_all(k * 10UL, true);
+        step_all(k * UINT32_C(10), true);
     }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_FALSE(saf.logical_ams_in_ok_req);
@@ -282,14 +282,14 @@ void test_m10_runtime_branch_closure_and_target_wdg_no_reset_loop(void) {
     TEST_ASSERT_EQUAL_UINT8((uint8_t)KR_CFG_ORIGIN_TARGET_HW_UNVERIFIED, (uint8_t)pcfg->hw.origin);
 
     for (uint32_t k = 1U; k <= 115U; k++) {
-        uint32_t t = k * 10UL;
+        uint32_t t = k * UINT32_C(10);
         kr_host_set_time_ms(t);
-        kr_app_rt_step_safety_sup(t, t, 0UL, 350U, false);
-        kr_app_rt_step_afe_acq(t, t + 1UL, 0UL, 360U, false);
-        kr_app_rt_step_sys_mon(t, t + 2UL, 0UL, 300U, false);
-        kr_app_rt_step_can_comm(t, t + 3UL, 0UL, 340U, false);
-        kr_app_rt_step_app_est(t, t + 4UL, 0UL, 400U, false);
-        kr_app_rt_step_diag_log(t, t + 5UL, 0UL, 300U, false);
+        kr_app_rt_step_safety_sup(t, t, 0U, 350U, false);
+        kr_app_rt_step_afe_acq(t, t + UINT32_C(1), 0U, 360U, false);
+        kr_app_rt_step_sys_mon(t, t + UINT32_C(2), 0U, 300U, false);
+        kr_app_rt_step_can_comm(t, t + UINT32_C(3), 0U, 340U, false);
+        kr_app_rt_step_app_est(t, t + UINT32_C(4), 0U, 400U, false);
+        kr_app_rt_step_diag_log(t, t + UINT32_C(5), 0U, 300U, false);
     }
 
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_sys_mon_get_summary(1155UL, &sum));
@@ -378,7 +378,7 @@ void test_m10_mutation_closure_guards(void) {
         bal_cv.acq_timestamp_ms = 100UL;
         bal_cv.cfg_crc32 = g_cfg.crc32;
         for (m = 0U; m < KR_PACK_SERIES_GROUPS; m++) {
-            bal_cv.valid_bitmap[m >> 5U] |= (1UL << (m & 31U));
+            bal_cv.valid_bitmap[m >> 5U] |= (UINT32_C(1) << (m & 31U));
             bal_cv.cell_mv[m] = (m < 6U) ? 3900U : 3600U;
         }
         bal_cv.min_cell_mv = 3600U;

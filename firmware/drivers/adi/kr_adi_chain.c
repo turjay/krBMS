@@ -31,7 +31,7 @@ static bool has_valid_chan_mapping(const kr_adi_chain_cfg_t *cfg) {
                 return false;
             }
             for (ch = 0U; ch < KR_6830B_CELL_CHANNELS; ch++) {
-                if (((cfg->devices[d].cell_map.active_mask >> ch) & 1U) != 0U) {
+                if ((((unsigned int)cfg->devices[d].cell_map.active_mask >> ch) & 1U) != 0U) {
                     uint16_t sg = (uint16_t)cfg->devices[d].cell_map.local_to_pack_sg[ch];
                     if (global_sg_used[sg]) {
                         return false;

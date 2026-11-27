@@ -70,7 +70,7 @@ static void *writer_acq_thread(void *arg) {
     cv.valid_count = 130U;
 
     for (i = 1U; i <= w->iters; i++) {
-        uint32_t t_ms = i * 10UL;
+        uint32_t t_ms = i * UINT32_C(10);
         uint16_t c;
         uint32_t r = next_prng(&prng);
         uint16_t mv_val = (uint16_t)(3300U + (r % 500U));
@@ -91,13 +91,13 @@ static void *writer_acq_thread(void *arg) {
         pk.valid_curr_accum_ms = acc.valid_accum_ms;
         pk.curr_gap_count = acc.gap_count;
         /* Tag sum & hv synchronously with current_seq so tearing is immediately detectable */
-        pk.pack_v_sum_mv = 400000UL + (acc.sample_seq % 1000UL);
+        pk.pack_v_sum_mv = UINT32_C(400000) + (acc.sample_seq % UINT32_C(1000));
         pk.pack_v_hv_mv = (int32_t)pk.pack_v_sum_mv;
         (void)kr_data_publish_pack(&pk, 5UL);
 
         for (c = 0U; c < 130U; c++) {
             cv.cell_mv[c] = mv_val;
-            cv.valid_bitmap[c >> 5U] |= (1UL << (c & 31U));
+            cv.valid_bitmap[c >> 5U] |= (UINT32_C(1) << (c & 31U));
         }
         cv.min_cell_mv = mv_val;
         cv.max_cell_mv = mv_val;
@@ -111,7 +111,7 @@ static void *writer_acq_thread(void *arg) {
         (void)kr_data_publish_temp(&tm, 5UL);
 
         (void)kr_sys_mon_checkin(KR_TASK_AFE_ACQ, t_ms);
-        (void)kr_sys_mon_record_timing(KR_TASK_AFE_ACQ, t_ms, t_ms, t_ms + 2UL, 10UL, 0UL, 300U, true);
+        (void)kr_sys_mon_record_timing(KR_TASK_AFE_ACQ, t_ms, t_ms, t_ms + UINT32_C(2), 10UL, 0UL, 300U, true);
     }
     return NULL;
 }
@@ -165,7 +165,7 @@ static void *reader_est_can_thread(void *arg) {
             }
         }
         if (kr_data_read_safety(&saf, 5UL) == KR_OK && saf.generation > 0UL) {
-            if (saf.eval_timestamp_ms != (saf.generation * 10UL)) {
+            if (saf.eval_timestamp_ms != (saf.generation * UINT32_C(10))) {
                 g_other_dom_tear_errors++;
             }
         }
@@ -188,14 +188,14 @@ static void *reader_est_can_thread(void *arg) {
         }
         memset(&breq, 0, sizeof(breq));
         breq.generation = est_step;
-        breq.req_sg_mask[0] = est_step ^ 0x5A5AUL;
+        breq.req_sg_mask[0] = est_step ^ UINT32_C(0x5A5A);
         (void)kr_data_publish_bal_req(&breq, 5UL);
         if (kr_data_read_bal_req(&breq, 5UL) == KR_OK && breq.generation > 0UL &&
-            breq.req_sg_mask[0] != (breq.generation ^ 0x5A5AUL)) {
+            breq.req_sg_mask[0] != (breq.generation ^ UINT32_C(0x5A5A))) {
             g_other_dom_tear_errors++;
         }
         if (kr_data_read_bal_fb(&bfb, 5UL) == KR_OK && bfb.generation > 0UL &&
-            bfb.obs_sg_mask[0] != (bfb.generation ^ 0xA5A5UL)) {
+            bfb.obs_sg_mask[0] != (bfb.generation ^ UINT32_C(0xA5A5))) {
             g_other_dom_tear_errors++;
         }
         {
@@ -204,7 +204,7 @@ static void *reader_est_can_thread(void *arg) {
             (void)kr_can_get_diag(&cdiag);
         }
         est_step++;
-        t_ms += 10UL;
+        t_ms += UINT32_C(10);
     }
     return NULL;
 }
@@ -223,16 +223,16 @@ static void *safety_and_diag_thread(void *arg) {
         (void)kr_can_submit_fault_event(&evt);
         memset(&saf, 0, sizeof(saf));
         saf.generation = step;
-        saf.eval_timestamp_ms = step * 10UL;
+        saf.eval_timestamp_ms = step * UINT32_C(10);
         (void)kr_data_publish_safety(&saf, 5UL);
         memset(&bfb, 0, sizeof(bfb));
         bfb.generation = step;
-        bfb.obs_sg_mask[0] = step ^ 0xA5A5UL;
+        bfb.obs_sg_mask[0] = step ^ UINT32_C(0xA5A5);
         (void)kr_data_publish_bal_fb(&bfb, 5UL);
-        (void)kr_diag_log_step(step * 20UL, true, &ds);
-        (void)kr_sys_mon_checkin(KR_TASK_SAFETY_SUP, step * 10UL);
-        (void)kr_sys_mon_checkin(KR_TASK_SYS_MON, step * 10UL);
-        if (kr_sys_mon_get_summary(step * 10UL, &sum) != KR_OK) {
+        (void)kr_diag_log_step(step * UINT32_C(20), true, &ds);
+        (void)kr_sys_mon_checkin(KR_TASK_SAFETY_SUP, step * UINT32_C(10));
+        (void)kr_sys_mon_checkin(KR_TASK_SYS_MON, step * UINT32_C(10));
+        if (kr_sys_mon_get_summary(step * UINT32_C(10), &sum) != KR_OK) {
             g_sys_mon_errors++;
         }
         step++;

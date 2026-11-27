@@ -80,10 +80,10 @@ static void step_fi_tick(uint32_t t_ms, bool sync_plant_en) {
         kr_batt_plant_sync_to_emulator(&g_plant, &g_ccfg, g_tmap, 20U, &g_cfg.calib, &g_emu, t_ms, &pin);
         (void)kr_afe_acq_set_sim_pack_inputs(&pin);
     }
-    kr_app_rt_step_safety_sup(t_ms, t_ms, 0UL, 380U, true);
-    kr_app_rt_step_afe_acq(t_ms, t_ms + 1UL, 0UL, 420U, true);
-    if ((t_ms % 20UL) == 0UL) { kr_app_rt_step_sys_mon(t_ms, t_ms + 2UL, 0UL, 300U, true); }
-    kr_app_rt_step_can_comm(t_ms, t_ms + 3UL, 0UL, 410U, true);
+    kr_app_rt_step_safety_sup(t_ms, t_ms, 0U, 380U, true);
+    kr_app_rt_step_afe_acq(t_ms, t_ms + UINT32_C(1), 0U, 420U, true);
+    if ((t_ms % UINT32_C(20)) == 0U) { kr_app_rt_step_sys_mon(t_ms, t_ms + UINT32_C(2), 0U, 300U, true); }
+    kr_app_rt_step_can_comm(t_ms, t_ms + UINT32_C(3), 0U, 410U, true);
 }
 
 void setUp(void) { kr_host_reset_all(); }
@@ -99,19 +99,19 @@ void test_m10_comm_fault_injection_matrix(void) {
 
     /* 1. Persistent PEC10 corruption */
     setup_fi_runtime(100U, 400U);
-    for (k = 1U; k <= 5U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 1U; k <= 5U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     g_emu.faults.bad_resp_pec_mask = 0x0002U;
     g_emu.faults.bad_resp_pec_persistent = true;
-    for (k = 6U; k <= 30U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 6U; k <= 30U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_FALSE(saf.logical_ams_in_ok_req);
 
     /* 2. CCNT mismatch */
     setup_fi_runtime(100U, 400U);
-    for (k = 1U; k <= 5U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 1U; k <= 5U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     g_emu.faults.bad_ccnt_mask = 0x0004U;
     g_emu.faults.forced_ccnt = 42U;
-    for (k = 6U; k <= 30U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 6U; k <= 30U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_FALSE(saf.logical_ams_in_ok_req);
 
@@ -122,25 +122,25 @@ void test_m10_comm_fault_injection_matrix(void) {
 
     setup_fi_runtime(100U, 400U);
     g_emu.faults.truncated_slot_mask = 0x0010U;
-    for (k = 1U; k <= 25U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 1U; k <= 25U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_FALSE(saf.logical_ams_in_ok_req);
 
     setup_fi_runtime(100U, 400U);
     g_emu.faults.force_dma_error = true;
-    for (k = 1U; k <= 25U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 1U; k <= 25U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_FALSE(saf.logical_ams_in_ok_req);
 
     setup_fi_runtime(100U, 400U);
     g_emu.faults.force_spi_timeout = true;
-    for (k = 1U; k <= 25U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 1U; k <= 25U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_FALSE(saf.logical_ams_in_ok_req);
 
     setup_fi_runtime(100U, 400U);
     g_emu.faults.partial_break_after_idx = 4;
-    for (k = 1U; k <= 35U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 1U; k <= 35U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_FALSE(saf.logical_ams_in_ok_req);
 }
@@ -153,12 +153,12 @@ void test_m10_meas_sw_and_combined_faults_and_reaction_timing(void) {
 
     /* 1. Cell OV exact persistence boundary: persist = 100 ms */
     setup_fi_runtime(100U, 400U);
-    for (k = 1U; k <= 10U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 1U; k <= 10U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     inj_ms = 110UL;
     trip_ms = 0UL;
     g_plant.sim_cell_uv[42] = 4310000L;
     for (k = 11U; k <= 25U; k++) {
-        uint32_t t = k * 10UL;
+        uint32_t t = k * UINT32_C(10);
         step_fi_tick(t, true);
         TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
         /* On t=110 AfeAcq reads at 110ms, SafetySup sees it at 120ms onset; 120+90=210 < 100ms persist */
@@ -171,16 +171,16 @@ void test_m10_meas_sw_and_combined_faults_and_reaction_timing(void) {
     }
     /* Worst-case scheduler alignment reaction: 110 ms -> 220 ms (110 ms <= 500 ms EV 5.8.10 ceiling) */
     TEST_ASSERT_TRUE((trip_ms >= 220UL) && ((trip_ms - inj_ms) <= 130UL));
-    TEST_ASSERT_TRUE((saf.latched_fault_mask_lo & (1UL << (uint32_t)KR_FLT_CELL_OV)) != 0UL);
+    TEST_ASSERT_TRUE((saf.latched_fault_mask_lo & (UINT32_C(1) << (uint32_t)KR_FLT_CELL_OV)) != 0UL);
 
     /* 2. Temp OT reaction boundary: persist = 400 ms (must stay <= 1000 ms) */
     setup_fi_runtime(100U, 400U);
-    for (k = 1U; k <= 5U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 1U; k <= 5U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     inj_ms = 60UL;
     trip_ms = 0UL;
     g_plant.sim_temp_ddegc[7] = 650;
     for (k = 6U; k <= 60U; k++) {
-        uint32_t t = k * 10UL;
+        uint32_t t = k * UINT32_C(10);
         step_fi_tick(t, true);
         TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
         if (!saf.logical_ams_in_ok_req && (trip_ms == 0UL)) {
@@ -188,23 +188,23 @@ void test_m10_meas_sw_and_combined_faults_and_reaction_timing(void) {
         }
     }
     TEST_ASSERT_TRUE((trip_ms > 0UL) && ((trip_ms - inj_ms) <= 460UL));
-    TEST_ASSERT_TRUE((saf.latched_fault_mask_lo & (1UL << (uint32_t)KR_FLT_CELL_OT_DISCH)) != 0UL);
+    TEST_ASSERT_TRUE((saf.latched_fault_mask_lo & (UINT32_C(1) << (uint32_t)KR_FLT_CELL_OT_DISCH)) != 0UL);
 
     /* 3. Overcurrent (+250 A), implausible HV pack V, invalid validity mask */
     setup_fi_runtime(100U, 400U);
-    for (k = 1U; k <= 5U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 1U; k <= 5U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     g_plant.sim_pack_curr_ma = 250000L;
-    for (k = 6U; k <= 25U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 6U; k <= 25U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
-    TEST_ASSERT_TRUE((saf.latched_fault_mask_lo & (1UL << (uint32_t)KR_FLT_PACK_OC_DISCH)) != 0UL);
+    TEST_ASSERT_TRUE((saf.latched_fault_mask_lo & (UINT32_C(1) << (uint32_t)KR_FLT_PACK_OC_DISCH)) != 0UL);
 
     /* 4. Combined pairwise cascade: Open-wire + Port B break + DataMgr pub fail + UV */
     setup_fi_runtime(100U, 400U);
-    for (k = 1U; k <= 5U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 1U; k <= 5U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     g_plant.sim_cell_uv[10] = 2100000L;
     g_emu.faults.port_b_broken = true;
     kr_host_inject_mutex_timeout(2U);
-    for (k = 6U; k <= 30U; k++) { step_fi_tick(k * 10UL, true); }
+    for (k = 6U; k <= 30U; k++) { step_fi_tick(k * UINT32_C(10), true); }
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_read_safety(&saf, 1UL));
     TEST_ASSERT_FALSE(saf.logical_ams_in_ok_req);
 }

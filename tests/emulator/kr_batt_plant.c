@@ -11,8 +11,8 @@
 #include <string.h>
 
 static int16_t uv_to_6830b_raw(int32_t uv) {
-    int32_t diff = uv - 1500000L;
-    int32_t raw = (diff >= 0L) ? ((diff + 75L) / 150L) : ((diff - 75L) / 150L);
+    int32_t diff = uv - INT32_C(1500000);
+    int32_t raw = (diff >= INT32_C(0)) ? ((diff + INT32_C(75)) / INT32_C(150)) : ((diff - INT32_C(75)) / INT32_C(150));
     return (int16_t)raw;
 }
 
@@ -75,7 +75,7 @@ void kr_batt_plant_apply_profile(kr_batt_plant_t *plant, kr_plant_profile_t prof
 
     case KR_PLANT_PROF_IMBALANCE:
         for (i = 0U; i < KR_PACK_SERIES_GROUPS; i++) {
-            plant->sim_cell_uv[i] = 3600000L + ((int32_t)(i % 13U) * 15000L);
+            plant->sim_cell_uv[i] = INT32_C(3600000) + ((int32_t)(i % 13U) * INT32_C(15000));
         }
         break;
 
@@ -137,7 +137,7 @@ void kr_batt_plant_sync_to_emulator(const kr_batt_plant_t *plant,
         if (chain_cfg->devices[d].variant == KR_ADI_DEV_ADBMS6830B) {
             uint8_t ch;
             for (ch = 0U; ch < KR_6830B_CELL_CHANNELS; ch++) {
-                if (((chain_cfg->devices[d].cell_map.active_mask >> ch) & 1U) != 0U) {
+                if ((((unsigned int)chain_cfg->devices[d].cell_map.active_mask >> ch) & 1U) != 0U) {
                     int16_t sg = chain_cfg->devices[d].cell_map.local_to_pack_sg[ch];
                     if ((sg >= 0) && ((uint16_t)sg < KR_PACK_SERIES_GROUPS)) {
                         int32_t uv = plant->sim_cell_uv[sg] + plant->cell_offset_uv;
@@ -210,9 +210,9 @@ void kr_batt_plant_step_bal_sim(kr_batt_plant_t *plant,
         dv_uv = 1L;
     }
     for (i = 0U; i < KR_PACK_SERIES_GROUPS; i++) {
-        if (((active_sg_mask[i >> 5U] >> (i & 31U)) & 1UL) != 0UL) {
+        if (((active_sg_mask[i >> 5U] >> (i & 31U)) & UINT32_C(1)) != UINT32_C(0)) {
             act_cnt++;
-            if (plant->sim_cell_uv[i] > (2600000L + dv_uv)) {
+            if (plant->sim_cell_uv[i] > (INT32_C(2600000) + dv_uv)) {
                 plant->sim_cell_uv[i] -= dv_uv;
             }
         }

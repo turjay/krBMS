@@ -45,7 +45,7 @@ static const kr_fault_meta_t g_fault_catalog[KR_FLT_COUNT] = {
 };
 
 static void set_mask_bit(uint32_t *lo, uint32_t *hi, kr_fault_id_t id, bool on) {
-    uint32_t bit = 1UL << ((uint32_t)id & 31U);
+    uint32_t bit = UINT32_C(1) << ((uint32_t)id & 31U);
     (void)hi; /* KR_FLT_COUNT == 32 fits within 32-bit lo word cleanly; keep hi zeroed cleanly */
     if (on) {
         *lo |= bit;

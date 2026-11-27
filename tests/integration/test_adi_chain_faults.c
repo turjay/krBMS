@@ -222,7 +222,7 @@ void test_chain_fault_injection_link_breaks_reset_cfg_sentinel_and_stale(void) {
 
     /* Freshness timeout on virtual clock advance */
     (void)kr_platform_hr_time_get_us(&now_us);
-    kr_host_advance_time_us(g_cfg.freshness_window_us + 10UL);
+    kr_host_advance_time_us(g_cfg.freshness_window_us + UINT32_C(10));
     (void)kr_platform_hr_time_get_us(&now_us);
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_adi_chain_eval_health(&g_chain, now_us, &h));
     TEST_ASSERT_FALSE(h.chain_healthy);

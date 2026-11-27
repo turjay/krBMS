@@ -86,7 +86,7 @@ void test_adi_pec10_write_read_and_bit_flips(void) {
     /* Construct valid read slot with CCNT=42 and test single/double-bit corruption */
     memcpy(rd_slot, payload, 6U);
     pec_rd = kr_adi_pec10(payload, 6U, true, 42U);
-    rd_slot[6] = (uint8_t)((42U << 2U) | ((pec_rd >> 8U) & 0x03U));
+    rd_slot[6] = (uint8_t)((42U << 2U) | (((unsigned int)pec_rd >> 8U) & 0x03U));
     rd_slot[7] = (uint8_t)(pec_rd & 0xFFU);
 
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_adi_decode_read_slot(rd_slot, out_reg, NULL));
@@ -143,11 +143,11 @@ void test_adi_ccnt_progression_and_chain_wire_order(void) {
 
     /* Port B Read response: dev 1 closest -> slot 0, dev 0 farthest -> slot 1 */
     pec = kr_adi_pec10(&wire_buf[4], 6U, true, 7U);
-    wire_buf[10] = (uint8_t)((7U << 2U) | ((pec >> 8U) & 0x03U));
-    wire_buf[11] = (uint8_t)(pec & 0xFFU);
+    wire_buf[10] = (uint8_t)((7U << 2U) | (((unsigned int)pec >> 8U) & 0x03U));
+    wire_buf[11] = (uint8_t)((unsigned int)pec & 0xFFU);
     pec = kr_adi_pec10(&wire_buf[12], 6U, true, 8U);
-    wire_buf[18] = (uint8_t)((8U << 2U) | ((pec >> 8U) & 0x03U));
-    wire_buf[19] = (uint8_t)(pec & 0xFFU);
+    wire_buf[18] = (uint8_t)((8U << 2U) | (((unsigned int)pec >> 8U) & 0x03U));
+    wire_buf[19] = (uint8_t)((unsigned int)pec & 0xFFU);
 
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_adi_parse_chain_read_frame(
         wire_buf, sizeof(wire_buf), 2U, KR_ISOSPI_DIR_PORT_B, rd_regs, NULL, NULL));
