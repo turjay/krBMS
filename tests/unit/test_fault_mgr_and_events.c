@@ -24,6 +24,7 @@ void test_fault_catalog_qualification_rollover_invalid_immunity_and_latching(voi
     bool rec = false;
     uint16_t id;
 
+    memset(&ctx, 0, sizeof(ctx));
     TEST_ASSERT_EQUAL_INT(KR_ERR_INVALID_ARG, kr_fault_mgr_init(NULL));
     TEST_ASSERT_EQUAL_INT(KR_ERR_NOT_INITIALIZED,
                           kr_fault_mgr_update(&ctx, KR_FLT_CELL_OV, 0UL, KR_COND_CLEAR, 10U, 0U, NULL, NULL, NULL));
