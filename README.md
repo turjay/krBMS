@@ -1,5 +1,6 @@
 # krBMS — Embedded Battery Management System (`v1.0.0`)
 
+[![CI](https://github.com/turjay/krBMS/actions/workflows/ci.yml/badge.svg)](https://github.com/turjay/krBMS/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Language: C11](https://img.shields.io/badge/Language-C11-00599C.svg)](CMakeLists.txt)
 [![RTOS: FreeRTOS](https://img.shields.io/badge/RTOS-FreeRTOS%20V11.3.0-green.svg)](third_party/freertos/LICENSE.md)
@@ -112,10 +113,10 @@ See [Getting Started](docs/getting-started.md) and [Build & Toolchain](docs/buil
 
 ## 7. Verification Results
 
-- **Automated Software Gates:** `32 / 32` `HostTest` suites (`107` Unity tests), `42 / 42` `SIL` tests, `15 / 15` `Inspector` `pytest` cases, `PARITY_OK` (`24` CAN IDs / `28` golden vectors), `18 / 18` (`100%`) controlled mutants killed, and `0` `Cppcheck` issues across `39` firmware `.c` files.
-- **Host Coverage (`gcov 15.2.0`):** `7,735 / 8,100` lines (`95.49%`), `98.67%` branches executed, **`80.22%` branches taken** (`4,334 / 5,403` measured host branches; `85%` branch-taken target **unmet**), `0` uncovered functions within host-compiled scope.
-- **STM32G473 Release ELF (`-O2 -g`):** `FLASH = 74,548 B` (`14.22%` of `512 KiB`), combined static RAM = `48,576 B` (`37.05%` of `128 KiB`: `SRAM1=44,448 B`, `SRAM2=24 B`, `CCMSRAM=4,104 B`), `0` heap or host-emulator symbols, `0` `__aeabi_d*` soft-double symbols.
-- **Modeling & Long-Duration SIL:** `24.001 h` (`86,405,000 ms`) `-O2` `kr_endurance_sil` run emitted `39,745,657` CAN frames with `0` deadline misses and `0` invariant violations; MATLAB/Simulink models (`6` `.slx` models vs. `3RC` plant) verified `float32`/`float64` parity within `0.00008%` max SOC delta.
+- **GitHub Actions CI (`ubuntu-24.04`, all 6 `ci.yml` jobs + `extended-verification.yml` passing):** `32 / 32` `HostTest` suites, `42 / 42` `SIL` tests, `42 / 42` `ASan + UBSan` tests (`0` leaks/UB), `3 / 3` `TSan` concurrency suites (`0` data races), `15 / 15` headless `Inspector` `pytest` cases, `PARITY_OK` (`24` CAN IDs / `28` golden vectors), `18 / 18` (`100%`) controlled mutants killed, and `0` `Cppcheck 2.13.0` findings.
+- **Host Coverage (`gcov 13.3.0` Linux CI / `gcov 15.2.0` Windows):** `7,735 / 8,098` lines (`95.52%`), `98.67%` branches executed, **`80.26%` branches taken** (`5,411` measured Linux host branches; `80.22%` on Windows — `85%` branch-taken target **unmet**), `0` uncovered functions within host-compiled scope.
+- **STM32G473 Release ELF (`-O2 -g`, Ubuntu CI `arm-none-eabi-gcc 13.2.1` vs `STM32CubeG4 v1.6.3`):** `FLASH = 74,620 B` (`14.23%` of `512 KiB`), combined static RAM = `48,576 B` (`37.05%` of `128 KiB`: `SRAM1=44,448 B`, `SRAM2=24 B`, `CCMSRAM=4,104 B`), `0` heap or host-emulator symbols, `0` `__aeabi_d*` soft-double symbols.
+- **Local Modeling & Long-Duration SIL (Windows / MATLAB R2025b):** `24.001 h` (`86,405,000 ms`) `-O2` `kr_endurance_sil` run emitted `39,745,657` CAN frames with `0` deadline misses and `0` invariant violations; MATLAB/Simulink models (`6` `.slx` models vs. `3RC` plant) verified `float32`/`float64` parity within `0.00008%` max SOC delta.
 
 ---
 
@@ -130,7 +131,7 @@ Start at [`docs/README.md`](docs/README.md) for guides covering [Getting Started
 `krBMS v1.0.0` is qualified solely as an embedded software, SIL, desktop UI, and ARM cross-compilation reference implementation:
 - **Zero Physical Hardware Validation:** Never flashed onto STM32 silicon or tested with high-voltage cells; target SPI, FDCAN, IWDG, timer, NVM, and balancing outputs remain fail-closed (`hw_outputs_authorized == false`).
 - **Unresolved Accumulator & Compliance Items:** Single `26s4p` electrical segment energy (`6.604 MJ` typical / `6.290 MJ` min) exceeds a `6 MJ` section limit if mapped 1:1 to a removable section; no physical Formula Student scrutineering, ISO 26262, or full MISRA certification is claimed.
-- **Unexecuted Local Checks:** Linux sanitizers (`ASan`/`UBSan`/`TSan`) and remote GitHub Actions CI workflows were prepared and audited locally but not executed remotely; host branch-taken coverage (`80.22%`) remains below `85%`.
+- **Software Qualification Gaps:** Host branch-taken coverage (`80.26%` Linux / `80.22%` Windows) remains below the `85%` goal; dynamic sanitizers (`ASan`/`UBSan`/`TSan`) and full CI execute on Ubuntu `24.04` runners (Windows MinGW-w64 lacks sanitizer runtime libraries locally).
 
 See [Known Limitations](docs/known-limitations.md) for the complete technical debt register.
 
