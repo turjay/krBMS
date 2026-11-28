@@ -106,16 +106,16 @@ static uint32_t run_one_tick(uint32_t tick, uint32_t t_ms, bool sync_p) {
         step_plant_to_emu(t_ms);
     }
     kr_app_rt_step_safety_sup(t_ms, t_ms, 0UL, 380U, true);
-    kr_app_rt_step_afe_acq(t_ms, t_ms + 1UL, 0UL, 420U, true);
+    kr_app_rt_step_afe_acq(t_ms, t_ms + UINT32_C(1), 0UL, 420U, true);
     if ((tick % 2UL) == 0UL) {
-        kr_app_rt_step_sys_mon(t_ms, t_ms + 2UL, 0UL, 300U, true);
+        kr_app_rt_step_sys_mon(t_ms, t_ms + UINT32_C(2), 0UL, 300U, true);
     }
-    kr_app_rt_step_can_comm(t_ms, t_ms + 3UL, 0UL, 410U, true);
+    kr_app_rt_step_can_comm(t_ms, t_ms + UINT32_C(3), 0UL, 410U, true);
     if ((tick % 10UL) == 0UL) {
-        kr_app_rt_step_app_est(t_ms, t_ms + 4UL, 0UL, 520U, true);
+        kr_app_rt_step_app_est(t_ms, t_ms + UINT32_C(4), 0UL, 520U, true);
     }
     if ((tick % 20UL) == 0UL) {
-        kr_app_rt_step_diag_log(t_ms, t_ms + 5UL, 0UL, 300U, true);
+        kr_app_rt_step_diag_log(t_ms, t_ms + UINT32_C(5), 0UL, 300U, true);
     }
     if (kr_app_rt_get_active_cfg() == NULL) {
         inv_viol++;
@@ -151,12 +151,12 @@ int main(int argc, char **argv) {
     wc_start = clock();
 
     for (tick = 1U; tick <= total_ticks; tick++) {
-        uint32_t t_ms = tick * 10UL;
+        uint32_t t_ms = tick * UINT32_C(10);
         uint32_t ph = tick % 60000UL; /* Repeating 10-min operational phase */
 
         /* Dynamic current charge/discharge wave + slight cell ripple */
         g_plant.sim_pack_curr_ma = ((ph / 500UL) % 2UL == 0UL) ? 48000L : -22000L;
-        g_plant.sim_cell_uv[0] = (int32_t)(3650000L + ((ph % 100UL) * 100L));
+        g_plant.sim_cell_uv[0] = (int32_t)(INT32_C(3650000) + ((ph % 100UL) * 100L));
 
         /* Brief recoverable single-frame PEC/diag pressure every 60s virtual */
         if ((tick % 6000UL) == 3000UL) {
@@ -213,11 +213,11 @@ int main(int argc, char **argv) {
 
     /* Final phase: Accelerated ms (UINT32_MAX) + us (UINT32_MAX) timer rollover checks */
     for (tick = 0U; tick < rollover_ticks; tick++) {
-        uint32_t t_wrap = (uint32_t)(0xFFFFFF00UL + (tick * 10UL));
-        uint32_t u_wrap = (uint32_t)(0xFFFFF800UL + (tick * 500UL));
+        uint32_t t_wrap = (uint32_t)(UINT32_C(0xFFFFFF00) + (tick * UINT32_C(10)));
+        uint32_t u_wrap = (uint32_t)(UINT32_C(0xFFFFF800) + (tick * UINT32_C(500)));
         kr_host_set_time_us(u_wrap);
-        inv_viol += run_one_tick(tick + 1UL, t_wrap, (tick % 10UL) == 0UL);
-        if (kr_elapsed_ms(t_wrap + 15UL, t_wrap) != 15UL) {
+        inv_viol += run_one_tick(tick + UINT32_C(1), t_wrap, (tick % 10UL) == 0UL);
+        if (kr_elapsed_ms(t_wrap + UINT32_C(15), t_wrap) != 15UL) {
             inv_viol++;
         }
     }

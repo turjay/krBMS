@@ -147,16 +147,16 @@ static void step_virtual_scheduler_10ms(uint32_t t_ms, bool sync_plant_en) {
     }
     /* Strict fixed-priority release order inside 10 ms base tick */
     kr_app_rt_step_safety_sup(t_ms, t_ms, 0UL, 380U, true);
-    kr_app_rt_step_afe_acq(t_ms, t_ms + 1UL, 0UL, 420U, true);
+    kr_app_rt_step_afe_acq(t_ms, t_ms + UINT32_C(1), 0UL, 420U, true);
     if ((t_ms % 20UL) == 0UL) {
-        kr_app_rt_step_sys_mon(t_ms, t_ms + 2UL, 0UL, 300U, true);
+        kr_app_rt_step_sys_mon(t_ms, t_ms + UINT32_C(2), 0UL, 300U, true);
     }
-    kr_app_rt_step_can_comm(t_ms, t_ms + 3UL, 0UL, 410U, true);
+    kr_app_rt_step_can_comm(t_ms, t_ms + UINT32_C(3), 0UL, 410U, true);
     if ((t_ms % 100UL) == 0UL) {
-        kr_app_rt_step_app_est(t_ms, t_ms + 4UL, 0UL, 520U, true);
+        kr_app_rt_step_app_est(t_ms, t_ms + UINT32_C(4), 0UL, 520U, true);
     }
     if ((t_ms % 200UL) == 0UL) {
-        kr_app_rt_step_diag_log(t_ms, t_ms + 5UL, 0UL, 300U, true);
+        kr_app_rt_step_diag_log(t_ms, t_ms + UINT32_C(5), 0UL, 300U, true);
     }
 }
 
@@ -181,7 +181,7 @@ int main(void) {
     setup_integrated_sim(true, false, false);
     SIL_CHECK(kr_app_rt_get_state(&st) == KR_OK && st.boot_stage == KR_BOOT_NON_AUTH_OP, "B non_auth_op");
     for (k = 1U; k <= 115U; k++) {
-        step_virtual_scheduler_10ms(k * 10UL, false);
+        step_virtual_scheduler_10ms(k * UINT32_C(10), false);
     }
     {
         bool wdg_serviced = true;
@@ -212,7 +212,7 @@ int main(void) {
     /* Scenario D: Healthy concurrent subsystem execution */
     setup_integrated_sim(false, true, true);
     for (k = 1U; k <= 50U; k++) {
-        step_virtual_scheduler_10ms(k * 10UL, true);
+        step_virtual_scheduler_10ms(k * UINT32_C(10), true);
     }
     SIL_CHECK(kr_data_read_safety(&saf, 1UL) == KR_OK && saf.logical_ams_in_ok_req, "D ams ok");
     SIL_CHECK(kr_data_read_est(&est, 1UL) == KR_OK && est.soc_valid && est.op_limits_valid, "D est+lim valid");
@@ -232,23 +232,23 @@ int main(void) {
 
     /* Scenario H: Delayed & stale measurement publication */
     setup_integrated_sim(false, true, true);
-    for (k = 1U; k <= 10U; k++) { step_virtual_scheduler_10ms(k * 10UL, true); }
+    for (k = 1U; k <= 10U; k++) { step_virtual_scheduler_10ms(k * UINT32_C(10), true); }
     for (k = 11U; k <= 45U; k++) {
         /* Advance time without feeding fresh plant/sim pack -> stale acquisition */
-        kr_host_set_time_ms(k * 10UL);
-        kr_app_rt_step_safety_sup(k * 10UL, k * 10UL, 0UL, 350U, true);
+        kr_host_set_time_ms(k * UINT32_C(10));
+        kr_app_rt_step_safety_sup(k * UINT32_C(10), k * UINT32_C(10), 0UL, 350U, true);
     }
     SIL_CHECK(kr_data_read_safety(&saf, 1UL) == KR_OK && !saf.logical_ams_in_ok_req, "H stale trips shutdown");
 
     /* Scenario I: Simultaneous estimator failure & CAN bus-off -> Safety autonomous */
     setup_integrated_sim(false, true, true);
     g_can_ctx.bus_off = true;
-    for (k = 1U; k <= 15U; k++) { step_virtual_scheduler_10ms(k * 10UL, true); }
+    for (k = 1U; k <= 15U; k++) { step_virtual_scheduler_10ms(k * UINT32_C(10), true); }
     SIL_CHECK(kr_data_read_safety(&saf, 1UL) == KR_OK && saf.logical_ams_in_ok_req, "I CAN bus-off non-critical");
 
     /* Scenario J, L, M, O: Mandatory OV during CAN flood, diag flood, HP congestion & controlled shutdown WDG OK */
     setup_integrated_sim(false, true, true);
-    for (k = 1U; k <= 10U; k++) { step_virtual_scheduler_10ms(k * 10UL, true); }
+    for (k = 1U; k <= 10U; k++) { step_virtual_scheduler_10ms(k * UINT32_C(10), true); }
     g_plant.sim_cell_uv[17] = 4320000L;
     for (k = 11U; k <= 40U; k++) {
         /* Scenario L: inject burst of fault events while OV trips */
@@ -256,7 +256,7 @@ int main(void) {
         memset(&burst, 0, sizeof(burst));
         burst.fault_id = KR_FLT_CAN_BUS_OFF;
         (void)kr_can_submit_fault_event(&burst);
-        step_virtual_scheduler_10ms(k * 10UL, true);
+        step_virtual_scheduler_10ms(k * UINT32_C(10), true);
     }
     SIL_CHECK(kr_data_read_safety(&saf, 1UL) == KR_OK && saf.bms_state == 7U, "J OV latched");
     SIL_CHECK(g_can_ctx.seen_hp_0x101 && g_can_ctx.seen_evt_0x600, "M HP + evt emitted");
@@ -267,10 +267,10 @@ int main(void) {
     /* Scenario K: Directional isoSPI failure during balancing supervision */
     setup_integrated_sim(false, true, true);
     g_plant.sim_cell_uv[5] = 3705000L;
-    for (k = 1U; k <= 20U; k++) { step_virtual_scheduler_10ms(k * 10UL, true); }
+    for (k = 1U; k <= 20U; k++) { step_virtual_scheduler_10ms(k * UINT32_C(10), true); }
     g_emu.faults.port_a_broken = true;
-    for (k = 21U; k <= 50U; k++) { step_virtual_scheduler_10ms(k * 10UL, true); }
-    SIL_CHECK(kr_data_read_safety(&saf, 1UL) == KR_OK && ((saf.latched_fault_mask_lo & (1UL << KR_FLT_ISOSPI_CHAIN_BREAK)) != 0UL),
+    for (k = 21U; k <= 50U; k++) { step_virtual_scheduler_10ms(k * UINT32_C(10), true); }
+    SIL_CHECK(kr_data_read_safety(&saf, 1UL) == KR_OK && ((saf.latched_fault_mask_lo & (UINT32_C(1) << KR_FLT_ISOSPI_CHAIN_BREAK)) != 0UL),
               "K isoSPI break latched");
 
     /* Scenario N: Watchdog health-token expiration */
@@ -279,7 +279,7 @@ int main(void) {
     /* Scenario P: Timestamp & generation rollover across UINT32_MAX */
     setup_integrated_sim(false, true, true);
     for (k = 0U; k < 20U; k++) {
-        uint32_t t = (uint32_t)(0xFFFFFF9CUL + k * 10UL);
+        uint32_t t = (uint32_t)(UINT32_C(0xFFFFFF9C) + k * UINT32_C(10));
         step_virtual_scheduler_10ms(t, true);
     }
     SIL_CHECK(kr_data_read_safety(&saf, 1UL) == KR_OK && saf.generation >= 20UL, "P rollover coherent");
@@ -306,7 +306,7 @@ int main(void) {
         if (k == 75U) {
             g_plant.sim_cell_uv[17] = 4310000L;
         }
-        step_virtual_scheduler_10ms(k * 10UL, true);
+        step_virtual_scheduler_10ms(k * UINT32_C(10), true);
     }
     if (g_can_ctx.asc_fp != NULL) {
         fclose(g_can_ctx.asc_fp);

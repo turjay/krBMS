@@ -23,14 +23,18 @@
 #include "kr_sys_mon.h"
 
 #include <pthread.h>
+#include <sched.h>
+#include <stdatomic.h>
 #include <string.h>
 
-static volatile int g_stop_threads;
-static volatile uint32_t g_pack_tear_errors;
-static volatile uint32_t g_cell_tear_errors;
-static volatile uint32_t g_other_dom_tear_errors;
-static volatile uint32_t g_sys_mon_errors;
-static volatile uint32_t g_cfg_ro_errors;
+static atomic_int g_stop_threads;
+static atomic_uint_least32_t g_pack_tear_errors;
+static atomic_uint_least32_t g_cell_tear_errors;
+static atomic_uint_least32_t g_other_dom_tear_errors;
+static atomic_uint_least32_t g_sys_mon_errors;
+static atomic_uint_least32_t g_cfg_ro_errors;
+static atomic_uint_least32_t g_rd_iters;
+static atomic_uint_least32_t g_sd_iters;
 
 typedef struct {
     uint32_t iters;
@@ -79,7 +83,7 @@ static void *writer_acq_thread(void *arg) {
 
         if ((w->active_cfg_ro != NULL) &&
             (memcmp(w->active_cfg_ro, &w->cfg_expected, sizeof(kr_cfg_bundle_t)) != 0)) {
-            g_cfg_ro_errors++;
+            atomic_fetch_add(&g_cfg_ro_errors, 1U);
         }
 
         (void)kr_curr_accum_update(&acc, t_ms, curr_ma, KR_MEAS_VALID);
@@ -132,41 +136,41 @@ static void *reader_est_can_thread(void *arg) {
     uint32_t est_step = 1UL;
 
     (void)kr_curr_consumer_init(&cons);
-    while (!g_stop_threads) {
+    while (atomic_load(&g_stop_threads) == 0) {
         float32_t dq = 0.0f, dabs = 0.0f, dt = 0.0f;
         bool gap = false, fresh = false;
         if ((w != NULL) && (w->active_cfg_ro != NULL) &&
             (memcmp(w->active_cfg_ro, &w->cfg_expected, sizeof(kr_cfg_bundle_t)) != 0)) {
-            g_cfg_ro_errors++;
+            atomic_fetch_add(&g_cfg_ro_errors, 1U);
         }
         if (kr_data_read_pack(&pk, 5UL) == KR_OK) {
             if ((int64_t)pk.pack_v_sum_mv != (int64_t)pk.pack_v_hv_mv) {
-                g_pack_tear_errors++;
+                atomic_fetch_add(&g_pack_tear_errors, 1U);
             }
             if (pk.curr_sample_seq < prev_seq) {
-                g_pack_tear_errors++;
+                atomic_fetch_add(&g_pack_tear_errors, 1U);
             }
             prev_seq = pk.curr_sample_seq;
             (void)kr_curr_consumer_read_delta_ext(&cons, pk.curr_sample_seq, pk.cum_charge_ma_ms,
                                                   pk.cum_abs_charge_ma_ms, pk.valid_curr_accum_ms,
                                                   pk.curr_gap_count, &dq, &dabs, &dt, &gap, &fresh);
             if (fresh && (dq < -1e-5f || dabs < -1e-5f)) {
-                g_pack_tear_errors++;
+                atomic_fetch_add(&g_pack_tear_errors, 1U);
             }
         }
         if (kr_data_read_cell_v(&cv, 5UL) == KR_OK && cv.valid_count == 130U) {
             if ((cv.cell_mv[0] != cv.min_cell_mv) || (cv.cell_mv[129] != cv.max_cell_mv)) {
-                g_cell_tear_errors++;
+                atomic_fetch_add(&g_cell_tear_errors, 1U);
             }
         }
         if (kr_data_read_temp(&tm, 5UL) == KR_OK && tm.valid_count == 20U) {
             if (tm.min_temp_ddegc != tm.max_temp_ddegc) {
-                g_other_dom_tear_errors++;
+                atomic_fetch_add(&g_other_dom_tear_errors, 1U);
             }
         }
         if (kr_data_read_safety(&saf, 5UL) == KR_OK && saf.generation > 0UL) {
             if (saf.eval_timestamp_ms != (saf.generation * UINT32_C(10))) {
-                g_other_dom_tear_errors++;
+                atomic_fetch_add(&g_other_dom_tear_errors, 1U);
             }
         }
         memset(&est, 0, sizeof(est));
@@ -176,7 +180,7 @@ static void *reader_est_can_thread(void *arg) {
         (void)kr_data_publish_est(&est, 5UL);
         if (kr_data_read_est(&est, 5UL) == KR_OK && est.generation > 0UL) {
             if (est.soc_pct != est.soh_cap_pct) {
-                g_other_dom_tear_errors++;
+                atomic_fetch_add(&g_other_dom_tear_errors, 1U);
             }
         }
         memset(&bal, 0, sizeof(bal));
@@ -184,7 +188,7 @@ static void *reader_est_can_thread(void *arg) {
         bal.req_mask[0] = est_step;
         (void)kr_data_publish_bal(&bal, 5UL);
         if (kr_data_read_bal(&bal, 5UL) == KR_OK && bal.req_generation != bal.req_mask[0]) {
-            g_other_dom_tear_errors++;
+            atomic_fetch_add(&g_other_dom_tear_errors, 1U);
         }
         memset(&breq, 0, sizeof(breq));
         breq.generation = est_step;
@@ -192,11 +196,11 @@ static void *reader_est_can_thread(void *arg) {
         (void)kr_data_publish_bal_req(&breq, 5UL);
         if (kr_data_read_bal_req(&breq, 5UL) == KR_OK && breq.generation > 0UL &&
             breq.req_sg_mask[0] != (breq.generation ^ UINT32_C(0x5A5A))) {
-            g_other_dom_tear_errors++;
+            atomic_fetch_add(&g_other_dom_tear_errors, 1U);
         }
         if (kr_data_read_bal_fb(&bfb, 5UL) == KR_OK && bfb.generation > 0UL &&
             bfb.obs_sg_mask[0] != (bfb.generation ^ UINT32_C(0xA5A5))) {
-            g_other_dom_tear_errors++;
+            atomic_fetch_add(&g_other_dom_tear_errors, 1U);
         }
         {
             kr_can_diag_t cdiag;
@@ -205,6 +209,7 @@ static void *reader_est_can_thread(void *arg) {
         }
         est_step++;
         t_ms += UINT32_C(10);
+        atomic_fetch_add(&g_rd_iters, 1U);
     }
     return NULL;
 }
@@ -212,7 +217,7 @@ static void *reader_est_can_thread(void *arg) {
 static void *safety_and_diag_thread(void *arg) {
     (void)arg;
     uint32_t step = 1UL;
-    while (!g_stop_threads) {
+    while (atomic_load(&g_stop_threads) == 0) {
         kr_diag_log_stats_t ds;
         kr_sys_mon_summary_t sum;
         kr_fault_event_t evt;
@@ -233,9 +238,10 @@ static void *safety_and_diag_thread(void *arg) {
         (void)kr_sys_mon_checkin(KR_TASK_SAFETY_SUP, step * UINT32_C(10));
         (void)kr_sys_mon_checkin(KR_TASK_SYS_MON, step * UINT32_C(10));
         if (kr_sys_mon_get_summary(step * UINT32_C(10), &sum) != KR_OK) {
-            g_sys_mon_errors++;
+            atomic_fetch_add(&g_sys_mon_errors, 1U);
         }
         step++;
+        atomic_fetch_add(&g_sd_iters, 1U);
     }
     return NULL;
 }
@@ -276,27 +282,32 @@ static void run_seeded_concurrency_stress(uint32_t seed, uint32_t iters) {
     warg.active_cfg_ro = &cfg_ro;
     warg.cfg_expected = cfg;
 
-    g_stop_threads = 0;
-    g_pack_tear_errors = 0UL;
-    g_cell_tear_errors = 0UL;
-    g_other_dom_tear_errors = 0UL;
-    g_sys_mon_errors = 0UL;
-    g_cfg_ro_errors = 0UL;
+    atomic_store(&g_stop_threads, 0);
+    atomic_store(&g_pack_tear_errors, 0U);
+    atomic_store(&g_cell_tear_errors, 0U);
+    atomic_store(&g_other_dom_tear_errors, 0U);
+    atomic_store(&g_sys_mon_errors, 0U);
+    atomic_store(&g_cfg_ro_errors, 0U);
+    atomic_store(&g_rd_iters, 0U);
+    atomic_store(&g_sd_iters, 0U);
 
     TEST_ASSERT_EQUAL_INT(0, pthread_create(&t_wr, NULL, writer_acq_thread, &warg));
     TEST_ASSERT_EQUAL_INT(0, pthread_create(&t_rd, NULL, reader_est_can_thread, &warg));
     TEST_ASSERT_EQUAL_INT(0, pthread_create(&t_sd, NULL, safety_and_diag_thread, NULL));
 
     (void)pthread_join(t_wr, NULL);
-    g_stop_threads = 1;
+    while ((atomic_load(&g_rd_iters) < 1U) || (atomic_load(&g_sd_iters) < 1U)) {
+        (void)sched_yield();
+    }
+    atomic_store(&g_stop_threads, 1);
     (void)pthread_join(t_rd, NULL);
     (void)pthread_join(t_sd, NULL);
 
-    TEST_ASSERT_EQUAL_UINT32(0UL, g_pack_tear_errors);
-    TEST_ASSERT_EQUAL_UINT32(0UL, g_cell_tear_errors);
-    TEST_ASSERT_EQUAL_UINT32(0UL, g_other_dom_tear_errors);
-    TEST_ASSERT_EQUAL_UINT32(0UL, g_sys_mon_errors);
-    TEST_ASSERT_EQUAL_UINT32(0UL, g_cfg_ro_errors);
+    TEST_ASSERT_EQUAL_UINT32(0UL, (uint32_t)atomic_load(&g_pack_tear_errors));
+    TEST_ASSERT_EQUAL_UINT32(0UL, (uint32_t)atomic_load(&g_cell_tear_errors));
+    TEST_ASSERT_EQUAL_UINT32(0UL, (uint32_t)atomic_load(&g_other_dom_tear_errors));
+    TEST_ASSERT_EQUAL_UINT32(0UL, (uint32_t)atomic_load(&g_sys_mon_errors));
+    TEST_ASSERT_EQUAL_UINT32(0UL, (uint32_t)atomic_load(&g_cfg_ro_errors));
 
     TEST_ASSERT_EQUAL_INT(KR_OK, kr_data_mgr_get_domain_stats(KR_DOM_PACK, &dstats));
     TEST_ASSERT_EQUAL_UINT32(iters, dstats.publish_count);

@@ -491,7 +491,9 @@ kr_status_t kr_can_service_run(uint32_t now_ms,
         drain_tx_queues();
     }
     if (diag_out != NULL) {
+        uint32_t cs = kr_platform_enter_critical();
         *diag_out = g_can.diag;
+        kr_platform_exit_critical(cs);
     }
     return KR_OK;
 }

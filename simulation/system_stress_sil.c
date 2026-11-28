@@ -93,7 +93,7 @@ int main(void) {
 
     /* 1. Sustained 600,000 ms dynamic drive + regen + fault/recovery cycle */
     for (tick = 1U; tick <= total_ticks; tick++) {
-        uint32_t t_ms = tick * 10UL;
+        uint32_t t_ms = tick * UINT32_C(10);
         uint64_t sum_uv = 0ULL;
         kr_acq_sim_pack_in_t pin;
         uint16_t i;
@@ -117,20 +117,20 @@ int main(void) {
         (void)kr_afe_acq_set_sim_pack_inputs(&pin);
 
         kr_app_rt_step_safety_sup(t_ms, t_ms, 0UL, 380U, true);
-        kr_app_rt_step_afe_acq(t_ms, t_ms + 1UL, 0UL, 420U, true);
-        if ((t_ms % 20UL) == 0UL) { kr_app_rt_step_sys_mon(t_ms, t_ms + 2UL, 0UL, 300U, true); }
-        kr_app_rt_step_can_comm(t_ms, t_ms + 3UL, 0UL, 410U, true);
-        if ((t_ms % 100UL) == 0UL) { kr_app_rt_step_app_est(t_ms, t_ms + 4UL, 0UL, 520U, true); }
-        if ((t_ms % 200UL) == 0UL) { kr_app_rt_step_diag_log(t_ms, t_ms + 5UL, 0UL, 300U, true); }
+        kr_app_rt_step_afe_acq(t_ms, t_ms + UINT32_C(1), 0UL, 420U, true);
+        if ((t_ms % 20UL) == 0UL) { kr_app_rt_step_sys_mon(t_ms, t_ms + UINT32_C(2), 0UL, 300U, true); }
+        kr_app_rt_step_can_comm(t_ms, t_ms + UINT32_C(3), 0UL, 410U, true);
+        if ((t_ms % 100UL) == 0UL) { kr_app_rt_step_app_est(t_ms, t_ms + UINT32_C(4), 0UL, 520U, true); }
+        if ((t_ms % 200UL) == 0UL) { kr_app_rt_step_diag_log(t_ms, t_ms + UINT32_C(5), 0UL, 300U, true); }
     }
 
     /* 2. Accelerated 5,000 ms UINT32_MAX rollover burst */
     for (tick = 0U; tick < rollover_ticks; tick++) {
-        uint32_t t_ms = (uint32_t)(0xFFFFFF00UL + tick * 10UL);
+        uint32_t t_ms = (uint32_t)(UINT32_C(0xFFFFFF00) + tick * UINT32_C(10));
         kr_host_set_time_ms(t_ms);
         kr_app_rt_step_safety_sup(t_ms, t_ms, 0UL, 380U, true);
-        kr_app_rt_step_afe_acq(t_ms, t_ms + 1UL, 0UL, 420U, true);
-        kr_app_rt_step_can_comm(t_ms, t_ms + 3UL, 0UL, 410U, true);
+        kr_app_rt_step_afe_acq(t_ms, t_ms + UINT32_C(1), 0UL, 420U, true);
+        kr_app_rt_step_can_comm(t_ms, t_ms + UINT32_C(3), 0UL, 410U, true);
     }
 
     wc_end = clock();
@@ -151,7 +151,7 @@ int main(void) {
 
     printf("M9_STRESS_PASS: virtual_ms=%lu wall_s=%.3f saf_cyc=%lu acq_cyc=%lu can_cyc=%lu est_cyc=%lu diag_cyc=%lu "
            "hp_hwm=%lu bulk_hwm=%lu rx_hwm=%lu can_tx=%lu evt_drop=%lu pack_pub=%lu cv_pub=%lu est_pub=%lu\n",
-           (unsigned long)(total_ticks * 10UL + rollover_ticks * 10UL),
+           (unsigned long)(total_ticks * UINT32_C(10) + rollover_ticks * UINT32_C(10)),
            (double)(wc_end - wc_start) / (double)CLOCKS_PER_SEC,
            (unsigned long)h_saf.timing.cycle_count,
            (unsigned long)h_acq.timing.cycle_count,

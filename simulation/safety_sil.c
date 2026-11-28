@@ -132,7 +132,7 @@ static void boot_to_monitoring(uint32_t *t_ms) {
     uint8_t step;
     for (step = 0U; step < 5U; step++) {
         (void)run_integrated_tick(*t_ms, NULL, false, false, false, false, false);
-        *t_ms += 10UL;
+        *t_ms += UINT32_C(10);
     }
 }
 
@@ -166,7 +166,7 @@ int main(void) {
     for (uint32_t k = 0UL; k < 20UL; k++) {
         (void)run_integrated_tick(t, NULL, false, false, false, false, false);
         if (!g_env.snap.logical_ams_in_ok_req && (drop_ms == 0UL)) { drop_ms = t; }
-        t += 10UL;
+        t += UINT32_C(10);
     }
     ok = !g_env.snap.logical_ams_in_ok_req && (drop_ms == 160UL) &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_CELL_OV);
@@ -181,7 +181,7 @@ int main(void) {
     for (uint32_t k = 0UL; k < 15UL; k++) {
         (void)run_integrated_tick(t, NULL, false, false, false, false, false);
         if (!g_env.snap.logical_ams_in_ok_req && (drop_ms == 0UL)) { drop_ms = t; }
-        t += 10UL;
+        t += UINT32_C(10);
     }
     ok = !g_env.snap.logical_ams_in_ok_req &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_CELL_UV);
@@ -196,7 +196,7 @@ int main(void) {
     for (uint32_t k = 0UL; k < 50UL; k++) {
         (void)run_integrated_tick(t, NULL, false, false, false, false, false);
         if (!g_env.snap.logical_ams_in_ok_req && (drop_ms == 0UL)) { drop_ms = t; }
-        t += 10UL;
+        t += UINT32_C(10);
     }
     ok = !g_env.snap.logical_ams_in_ok_req && (drop_ms < 1000UL) &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_CELL_OT_DISCH);
@@ -211,7 +211,7 @@ int main(void) {
     for (uint32_t k = 0UL; k < 15UL; k++) {
         (void)run_integrated_tick(t, NULL, false, false, false, false, false);
         if (!g_env.snap.logical_ams_in_ok_req && (drop_ms == 0UL)) { drop_ms = t; }
-        t += 10UL;
+        t += UINT32_C(10);
     }
     ok = !g_env.snap.logical_ams_in_ok_req &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_PACK_OC_CHG);
@@ -226,7 +226,7 @@ int main(void) {
     for (uint32_t k = 0UL; k < 15UL; k++) {
         (void)run_integrated_tick(t, NULL, false, false, false, false, false);
         if (!g_env.snap.logical_ams_in_ok_req && (drop_ms == 0UL)) { drop_ms = t; }
-        t += 10UL;
+        t += UINT32_C(10);
     }
     ok = !g_env.snap.logical_ams_in_ok_req &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_PACK_OC_DISCH);
@@ -241,7 +241,7 @@ int main(void) {
     for (uint32_t k = 0UL; k < 15UL; k++) {
         (void)run_integrated_tick(t, NULL, false, false, false, false, false);
         if (!g_env.snap.logical_ams_in_ok_req && (drop_ms == 0UL)) { drop_ms = t; }
-        t += 10UL;
+        t += UINT32_C(10);
     }
     ok = !g_env.snap.logical_ams_in_ok_req &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_CELL_V_STALE_OR_INVALID);
@@ -262,7 +262,7 @@ int main(void) {
         (void)kr_afe_acq_get_diag_obs(&g_env.obs);
         (void)run_integrated_tick(t, NULL, false, false, false, false, true);
         if (!g_env.snap.logical_ams_in_ok_req && (drop_ms == 0UL)) { drop_ms = t; }
-        t += 10UL;
+        t += UINT32_C(10);
     }
     ok = !g_env.snap.logical_ams_in_ok_req &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_OPEN_SHORT_NTC);
@@ -287,7 +287,7 @@ int main(void) {
     for (uint32_t k = 0UL; k < 25UL; k++) {
         (void)run_integrated_tick(t, NULL, false, false, false, false, false);
         if (!g_env.snap.logical_ams_in_ok_req && (drop_ms == 0UL)) { drop_ms = t; }
-        t += 10UL;
+        t += UINT32_C(10);
     }
     ok = !g_env.snap.logical_ams_in_ok_req && (drop_ms < 1000UL) &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_ISOSPI_CHAIN_BREAK);
@@ -302,7 +302,7 @@ int main(void) {
     for (uint32_t k = 0UL; k < 20UL; k++) {
         (void)run_integrated_tick(t, NULL, false, false, false, false, false);
         if (!g_env.snap.logical_ams_in_ok_req && (drop_ms == 0UL)) { drop_ms = t; }
-        t += 10UL;
+        t += UINT32_C(10);
     }
     ok = !g_env.snap.logical_ams_in_ok_req &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_AFE_COMM_LOSS);
@@ -328,7 +328,7 @@ int main(void) {
         if (g_env.snap.logical_ams_in_ok_req || g_env.snap.hw_outputs_authorized) {
             ok = false;
         }
-        t += 10UL;
+        t += UINT32_C(10);
     }
     (void)run_integrated_tick(1050UL, NULL, false, false, false, false, true);
     ok = ok && !g_env.snap.logical_ams_in_ok_req && !g_env.snap.hw_outputs_authorized &&
@@ -345,7 +345,7 @@ int main(void) {
     g_env.emu.faults.bad_resp_pec_persistent = true;
     for (uint32_t k = 0UL; k < 15UL; k++) {
         (void)run_integrated_tick(t, NULL, false, false, false, false, false);
-        t += 10UL;
+        t += UINT32_C(10);
     }
     ok = !g_env.snap.logical_ams_in_ok_req &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_AFE_PEC_CCNT);
@@ -357,12 +357,12 @@ int main(void) {
     t = 10UL; boot_to_monitoring(&t);
     for (uint32_t k = 0UL; k < 40UL; k++) {
         (void)run_integrated_tick(t, NULL, ((k % 2U) == 0U), ((k % 2U) != 0U), false, false, false);
-        t += 10UL;
+        t += UINT32_C(10);
     }
     g_env.plant.sim_cell_uv[3] = 4350000L;
     for (uint32_t k = 0UL; k < 12UL; k++) {
         (void)run_integrated_tick(t, NULL, false, false, false, false, false);
-        t += 10UL;
+        t += UINT32_C(10);
     }
     {
         uint32_t ovf = 0UL;
@@ -378,7 +378,7 @@ int main(void) {
     if (setup_env(false) != 0) { return 1; }
     t = 10UL;
     (void)run_integrated_tick(t, NULL, false, false, true, true, false);
-    (void)run_integrated_tick(t + 10UL, NULL, false, false, true, true, false);
+    (void)run_integrated_tick(t + UINT32_C(10), NULL, false, false, true, true, false);
     ok = !g_env.snap.logical_ams_in_ok_req &&
          (g_env.snap.bms_state == (uint8_t)KR_STATE_FAULT_LATCHED) &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_EXT_LATCH_ACTIVE);
@@ -390,11 +390,11 @@ int main(void) {
     t = 10UL; boot_to_monitoring(&t);
     (void)run_integrated_tick(t, NULL, true, true, false, false, false);
     ok = g_env.snap.logical_ams_in_ok_req && (g_env.snap.bms_state == (uint8_t)KR_STATE_MONITORING);
-    t += 10UL;
+    t += UINT32_C(10);
     g_env.plant.sim_cell_uv[8] = 4350000L;
     for (uint32_t k = 0UL; k < 12UL; k++) {
         (void)run_integrated_tick(t, NULL, true, true, false, false, false);
-        t += 10UL;
+        t += UINT32_C(10);
     }
     ok = ok && !g_env.snap.logical_ams_in_ok_req &&
          kr_fault_mask_test(g_env.snap.latched_fault_mask_lo, 0UL, KR_FLT_CELL_OV);

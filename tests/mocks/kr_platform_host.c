@@ -18,6 +18,18 @@
 #include <pthread.h>
 #include <string.h>
 
+static pthread_mutex_t g_host_crit_mtx;
+static pthread_once_t g_host_crit_once = PTHREAD_ONCE_INIT;
+static pthread_mutex_t g_host_meta_mtx = PTHREAD_MUTEX_INITIALIZER;
+
+static void init_host_crit_mtx(void) {
+    pthread_mutexattr_t attr;
+    (void)pthread_mutexattr_init(&attr);
+    (void)pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
+    (void)pthread_mutex_init(&g_host_crit_mtx, &attr);
+    (void)pthread_mutexattr_destroy(&attr);
+}
+
 typedef struct {
     pthread_mutex_t mtx;
 } kr_host_mutex_ctrl_t;
@@ -113,8 +125,10 @@ void kr_host_set_reset_cause(kr_reset_cause_t cause) {
 }
 
 void kr_host_inject_mutex_timeout(uint32_t fail_on_call_number) {
+    (void)pthread_mutex_lock(&g_host_meta_mtx);
     g_host.mutex_lock_calls = 0U;
     g_host.fail_mutex_on_call = fail_on_call_number;
+    (void)pthread_mutex_unlock(&g_host_meta_mtx);
 }
 
 void kr_host_set_mutex_lock_cost_ms(uint32_t cost_ms) {
@@ -182,11 +196,15 @@ bool kr_platform_in_isr(void) {
 }
 
 uint32_t kr_platform_enter_critical(void) {
-    return 1UL;
+    (void)pthread_once(&g_host_crit_once, init_host_crit_mtx);
+    (void)pthread_mutex_lock(&g_host_crit_mtx);
+    return UINT32_C(1);
 }
 
 void kr_platform_exit_critical(uint32_t saved_state) {
-    (void)saved_state;
+    if (saved_state != 0U) {
+        (void)pthread_mutex_unlock(&g_host_crit_mtx);
+    }
 }
 
 kr_status_t kr_platform_mutex_init(kr_platform_sync_t *mtx) {
@@ -220,9 +238,17 @@ kr_status_t kr_platform_mutex_lock(kr_platform_sync_t *mtx, uint32_t timeout_ms)
         return KR_ERR_NOT_INITIALIZED;
     }
 
-    g_host.mutex_lock_calls++;
-    if ((g_host.fail_mutex_on_call != 0U) && (g_host.mutex_lock_calls == g_host.fail_mutex_on_call)) {
-        return KR_ERR_TIMEOUT;
+    {
+        bool inject_fail = false;
+        (void)pthread_mutex_lock(&g_host_meta_mtx);
+        g_host.mutex_lock_calls++;
+        if ((g_host.fail_mutex_on_call != 0U) && (g_host.mutex_lock_calls == g_host.fail_mutex_on_call)) {
+            inject_fail = true;
+        }
+        (void)pthread_mutex_unlock(&g_host_meta_mtx);
+        if (inject_fail) {
+            return KR_ERR_TIMEOUT;
+        }
     }
 
     ctrl = (kr_host_mutex_ctrl_t *)(void *)mtx->opaque_storage;

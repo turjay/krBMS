@@ -57,9 +57,9 @@ int main(void) {
     memset(&saf, 0, sizeof(saf)); saf.bms_state = 5U; saf.logical_ams_in_ok_req = true;
     memset(&pk, 0, sizeof(pk)); pk.pack_v_sum_mv = 478900UL; pk.pack_v_sum_complete = true; pk.pack_v_sum_status = KR_MEAS_VALID;
     memset(&cv, 0, sizeof(cv)); cv.complete = true; cv.overall_status = KR_MEAS_VALID; cv.valid_count = 130U;
-    for (i = 0U; i < 130U; i++) { cv.cell_mv[i] = 3650U; cv.valid_bitmap[i >> 5U] |= (1UL << (i & 31U)); }
+    for (i = 0U; i < 130U; i++) { cv.cell_mv[i] = 3650U; cv.valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U)); }
     memset(&tm, 0, sizeof(tm)); tm.active_sensor_count = 20U; tm.valid_count = 20U; tm.complete = true;
-    for (i = 0U; i < 20U; i++) { tm.temp_ddegc[i] = 250; tm.valid_bitmap[i >> 5U] |= (1UL << (i & 31U)); }
+    for (i = 0U; i < 20U; i++) { tm.temp_ddegc[i] = 250; tm.valid_bitmap[i >> 5U] |= (UINT32_C(1) << (i & 31U)); }
     memset(&est, 0, sizeof(est)); est.soc_valid = true; est.soc_pct = 75.0f; est.op_limits_valid = true; est.dcl_mag_ma = 120000UL;
     memset(&bal, 0, sizeof(bal));
 
@@ -67,7 +67,7 @@ int main(void) {
     (void)kr_can_submit_fault_event(&evt);
 
     for (i = 0U; i < 40U; i++) {
-        (void)kr_can_service_step((uint32_t)(i * 10UL), &saf, &pk, &cv, &tm, &est, &bal, &diag);
+        (void)kr_can_service_step((uint32_t)(i * UINT32_C(10)), &saf, &pk, &cv, &tm, &est, &bal, &diag);
     }
 
     if (!g_seen_hb || !g_seen_cell_meta || !g_seen_cell_43 || !g_seen_temp_meta || !g_seen_evt) {

@@ -374,11 +374,11 @@ int main(int argc, char **argv) {
                 g_br.plant.sim_cell_uv[17] = 4320000L; /* Cell OV latch + fault event */
             }
             step_sim_tick(t);
-            t += 10UL;
+            t += UINT32_C(10);
         }
     } else {
         for (k = 0U; k < ticks; k++) {
-            uint32_t t = (k + 1UL) * 10UL;
+            uint32_t t = (k + UINT32_C(1)) * 10UL;
             apply_scenario_setup(scenario, k);
             step_sim_tick(t);
         }
