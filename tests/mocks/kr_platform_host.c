@@ -10,6 +10,10 @@
  *    FreeRTOS priority-inheritance timing on STM32G473RET6 hardware.
  */
 
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "kr_platform_host.h"
 #include "kr_can.h"
 #include "kr_hr_time.h"
